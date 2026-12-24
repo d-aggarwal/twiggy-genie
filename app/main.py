@@ -9,6 +9,7 @@ from fastapi.responses import JSONResponse
 from app.config import validate_settings
 from app.errors import AppError
 from app.routes.auth import router as auth_router
+from app.routes.catalog import router as catalog_router
 from app.routes.eval import router as eval_router
 from app.routes.profile import router as profile_router
 
@@ -23,6 +24,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(title="Twiggy Genie", lifespan=lifespan)
 app.include_router(auth_router)
+app.include_router(catalog_router)
 app.include_router(eval_router)
 app.include_router(profile_router)
 
