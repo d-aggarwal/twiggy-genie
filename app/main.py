@@ -8,6 +8,8 @@ from fastapi.responses import JSONResponse
 
 from app.config import validate_settings
 from app.errors import AppError
+from app.routes.auth import router as auth_router
+from app.routes.profile import router as profile_router
 
 
 @asynccontextmanager
@@ -19,6 +21,8 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(title="Twiggy Genie", lifespan=lifespan)
+app.include_router(auth_router)
+app.include_router(profile_router)
 
 
 @app.exception_handler(AppError)
@@ -26,7 +30,6 @@ async def app_error_handler(_: Request, exc: AppError) -> JSONResponse:
     """Convert an application error into a stable structured response."""
 
     return JSONResponse(
-        status_code=400,
         content={
             "error": {
                 "code": exc.code,
@@ -34,6 +37,7 @@ async def app_error_handler(_: Request, exc: AppError) -> JSONResponse:
                 "next_step": exc.next_step,
             }
         },
+        status_code=exc.status_code,
     )
 
 

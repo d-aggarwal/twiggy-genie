@@ -62,6 +62,7 @@ class Profile(Base):
     diet: Mapped[str | None] = mapped_column(String(16))
     allergens: Mapped[list[str]] = mapped_column(JSON_TYPE, nullable=False, default=list)
     city: Mapped[str | None] = mapped_column(String(64))
+    delivery_address: Mapped[str | None] = mapped_column(Text)
     budget: Mapped[int | None] = mapped_column(Integer)
     created_at: Mapped[datetime] = mapped_column(UTC_TIMESTAMP, nullable=False, server_default=func.now())
 
