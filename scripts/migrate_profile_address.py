@@ -44,7 +44,22 @@ def main() -> int:
             if args.database == "development" and database_name == "twiggy_test":
                 raise RuntimeError("Refusing to modify the test database as development.")
             connection.execute(
-                text("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS delivery_address TEXT")
+                text(
+                    "ALTER TABLE profiles "
+                    "ADD COLUMN IF NOT EXISTS delivery_address TEXT"
+                )
+            )
+            connection.execute(
+                text(
+                    "ALTER TABLE profiles "
+                    "ADD COLUMN IF NOT EXISTS lat NUMERIC(9, 6)"
+                )
+            )
+            connection.execute(
+                text(
+                    "ALTER TABLE profiles "
+                    "ADD COLUMN IF NOT EXISTS lng NUMERIC(9, 6)"
+                )
             )
     except (RuntimeError, SQLAlchemyError) as exc:
         print(f"Profile address schema update failed: {exc}", file=sys.stderr)

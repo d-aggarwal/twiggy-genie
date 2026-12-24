@@ -52,13 +52,31 @@ def create_session_token(
     *,
     expires_in: timedelta = SESSION_TOKEN_TTL,
 ) -> str:
+    return create_api_token(
+        session,
+        user,
+        kind="session",
+        expires_in=expires_in,
+    )
+
+
+def create_api_token(
+    session: Session,
+    user: User,
+    *,
+    kind: str,
+    expires_in: timedelta,
+    issued_at: datetime | None = None,
+) -> str:
+    issued_at = issued_at or datetime.now(timezone.utc)
     raw_token = generate_token()
     session.add(
         ApiToken(
             user_id=user.id,
             token_hash=token_hash(raw_token),
-            kind="session",
-            expires_at=datetime.now(timezone.utc) + expires_in,
+            kind=kind,
+            created_at=issued_at,
+            expires_at=issued_at + expires_in,
         )
     )
     return raw_token

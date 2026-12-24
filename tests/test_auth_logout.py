@@ -28,13 +28,14 @@ def test_logout_returns_204_and_revokes_bearer_token():
         if connection.execute(text("SELECT current_database()")).scalar_one() != "twiggy_test":
             engine.dispose()
             pytest.fail("Expected TEST_DATABASE_URL to point to twiggy_test")
-        has_address = connection.execute(
+        profile_columns = connection.execute(
             text(
                 "SELECT 1 FROM information_schema.columns "
-                "WHERE table_name = 'profiles' AND column_name = 'delivery_address'"
+                "WHERE table_name = 'profiles' AND column_name IN "
+                "('delivery_address', 'lat', 'lng')"
             )
-        ).first()
-    if has_address is None:
+        ).all()
+    if len(profile_columns) != 3:
         engine.dispose()
         pytest.skip("Run migrate_profile_address.py for the test database first")
 
