@@ -8,9 +8,59 @@ from typing import Any
 from sqlalchemy import Select, and_, func, or_, select
 from sqlalchemy.orm import Session
 
+from app.errors import AppError
 from app.models import Dish, Restaurant, User
 from app.services.eta import calculate_eta, is_open
 from app.services.safety import check_dish
+
+
+def get_menu(
+    session: Session,
+    restaurant_id: str,
+    user: User,
+) -> dict[str, Any]:
+    """Return the authenticated user's safe view of one restaurant menu."""
+
+    restaurant = session.get(Restaurant, restaurant_id)
+    if restaurant is None:
+        raise AppError(
+            "restaurant_not_found",
+            "Restaurant not found.",
+            "Choose a restaurant from the catalog.",
+            status_code=404,
+        )
+
+    profile = user.profile
+    diet = profile.diet if profile is not None else None
+    allergens = profile.allergens if profile is not None else None
+    dishes = session.scalars(
+        select(Dish).where(Dish.restaurant_id == restaurant.id).order_by(Dish.id)
+    ).all()
+    safe_dishes: list[dict[str, Any]] = []
+    hidden_count = 0
+    for dish in dishes:
+        if not check_dish(dish, diet, allergens)["allowed"]:
+            hidden_count += 1
+            continue
+        safe_dishes.append(
+            {
+                "id": dish.id,
+                "name": dish.name,
+                "price": dish.price,
+                "cuisine": restaurant.cuisine,
+                "veg_type": dish.veg_type,
+                "jain_friendly": dish.jain_friendly,
+                "spice_level": dish.spice_level,
+                "prep_minutes": dish.prep_minutes,
+                "allergens": dish.allergens,
+            }
+        )
+    return {
+        "restaurant_id": restaurant.id,
+        "restaurant_name": restaurant.name,
+        "dishes": safe_dishes,
+        "hidden_count": hidden_count,
+    }
 
 
 def search_catalog(

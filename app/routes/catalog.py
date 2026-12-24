@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 from app.db import get_db
 from app.models import User
 from app.security import current_user
-from app.services.catalog import search_catalog
+from app.services.catalog import get_menu, search_catalog
 
 
 router = APIRouter(prefix="/api/restaurants", tags=["catalog"])
@@ -41,6 +41,25 @@ class SearchResponse(BaseModel):
     total_count: int
 
 
+class MenuDishResponse(BaseModel):
+    id: str
+    name: str
+    price: int
+    cuisine: str
+    veg_type: str
+    jain_friendly: bool
+    spice_level: int
+    prep_minutes: int
+    allergens: list[str]
+
+
+class MenuResponse(BaseModel):
+    restaurant_id: str
+    restaurant_name: str
+    dishes: list[MenuDishResponse]
+    hidden_count: int
+
+
 @router.get("/search", response_model=SearchResponse)
 def search_restaurants(
     cuisine: str | None = None,
@@ -65,3 +84,12 @@ def search_restaurants(
         include_closed=include_closed,
         now=datetime.now(timezone.utc),
     )
+
+
+@router.get("/{restaurant_id}/menu", response_model=MenuResponse)
+def restaurant_menu(
+    restaurant_id: str,
+    user: User = Depends(current_user),
+    session: Session = Depends(get_db),
+) -> MenuResponse:
+    return get_menu(session, restaurant_id, user)
