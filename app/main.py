@@ -13,6 +13,7 @@ from app.routes.cart import router as cart_router
 from app.routes.catalog import router as catalog_router
 from app.routes.eval import router as eval_router
 from app.routes.profile import router as profile_router
+from app.routes.orders import router as orders_router
 
 
 @asynccontextmanager
@@ -29,6 +30,7 @@ app.include_router(cart_router)
 app.include_router(catalog_router)
 app.include_router(eval_router)
 app.include_router(profile_router)
+app.include_router(orders_router)
 
 
 @app.exception_handler(AppError)
