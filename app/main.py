@@ -11,6 +11,7 @@ from fastapi.responses import JSONResponse
 from app.config import validate_settings
 from app.db import session_scope
 from app.errors import AppError
+from app.mcp_server import create_mcp_http_app, create_mcp_server, mcp_http_proxy
 from app.routes.auth import router as auth_router
 from app.routes.cart import router as cart_router
 from app.routes.catalog import router as catalog_router
@@ -41,10 +42,14 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     """Validate configuration and run one order simulator per lifespan."""
 
     validate_settings()
+    mcp_server = create_mcp_server()
+    mcp_http_proxy.set_app(create_mcp_http_app(mcp_server))
     simulator_task = asyncio.create_task(_order_simulator_loop())
     try:
-        yield
+        async with mcp_server.session_manager.run():
+            yield
     finally:
+        mcp_http_proxy.clear_app()
         simulator_task.cancel()
         with suppress(asyncio.CancelledError):
             await simulator_task
@@ -80,3 +85,7 @@ async def health() -> dict[str, bool]:
     """Report process health without requiring external services."""
 
     return {"ok": True}
+
+
+# Mount MCP after all existing API and web routes have been registered.
+app.mount("/mcp", mcp_http_proxy)
