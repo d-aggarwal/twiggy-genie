@@ -10,11 +10,12 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.errors import AppError
-from app.models import Cart, Confirmation, Order, OrderItem, User
+from app.models import Cart, Confirmation, Order, OrderEvent, OrderItem, User
 from app.security import token_hash
 from app.services.cart import _cart, _fail, _profile
 from app.services.eta import calculate_eta, is_open
 from app.services.safety import check_dish
+from app.services.simulator import advance_order, estimated_minutes_remaining
 
 
 CONFIRMATION_TTL = timedelta(minutes=10)
@@ -293,3 +294,73 @@ def place_order(
     cart.version += 1
     session.flush()
     return {"needs_second_confirmation": False, "order_id": str(order.id), "status": order.status, "total": order.total_inr}
+
+
+def _order_error(code: str, message: str, next_step: str, status_code: int = 400) -> None:
+    raise AppError(code, message, next_step, status_code=status_code)
+
+
+def track_order(
+    session: Session,
+    user: User,
+    order_id: str,
+    *,
+    now: datetime | None = None,
+) -> dict[str, Any]:
+    """Advance and return an order owned by the authenticated user."""
+
+    order = session.scalar(
+        select(Order)
+        .where(Order.id == order_id, Order.user_id == user.id)
+        .with_for_update()
+    )
+    if order is None:
+        _order_error("ORDER_NOT_FOUND", "Order not found.", "Use an order belonging to the authenticated user.", 404)
+
+    advance_order(order, now=now)
+    session.flush()
+    events = sorted(order.events, key=lambda event: event.created_at)
+    return {
+        "order_id": str(order.id),
+        "status": order.status,
+        "events": [
+            {
+                "status": event.status,
+                "details": event.details,
+                "created_at": event.created_at.isoformat(),
+            }
+            for event in events
+        ],
+        "estimated_minutes_remaining": estimated_minutes_remaining(order, now=now),
+    }
+
+
+def cancel_order(
+    session: Session,
+    user: User,
+    order_id: str,
+    *,
+    now: datetime | None = None,
+) -> dict[str, Any]:
+    """Cancel an owned order while it is still PLACED or ACCEPTED."""
+
+    order = session.scalar(
+        select(Order)
+        .where(Order.id == order_id, Order.user_id == user.id)
+        .with_for_update()
+    )
+    if order is None:
+        _order_error("ORDER_NOT_FOUND", "Order not found.", "Use an order belonging to the authenticated user.", 404)
+
+    now = _confirmation_now(now)
+    advance_order(order, now=now)
+    if order.status not in {"PLACED", "ACCEPTED"}:
+        _order_error("ORDER_CANNOT_BE_CANCELLED", "This order can no longer be cancelled.", "Cancel only while the order is placed or accepted.", 409)
+
+    order.status = "CANCELLED"
+    order.cancelled_at = now
+    cancellation_event = OrderEvent(status="CANCELLED", created_at=now)
+    order.events.append(cancellation_event)
+    session.add(cancellation_event)
+    session.flush()
+    return {"order_id": str(order.id), "status": order.status}

@@ -2,11 +2,14 @@
 
 from contextlib import asynccontextmanager
 from collections.abc import AsyncIterator
+import asyncio
+from contextlib import suppress
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from app.config import validate_settings
+from app.db import session_scope
 from app.errors import AppError
 from app.routes.auth import router as auth_router
 from app.routes.cart import router as cart_router
@@ -14,14 +17,37 @@ from app.routes.catalog import router as catalog_router
 from app.routes.eval import router as eval_router
 from app.routes.profile import router as profile_router
 from app.routes.orders import router as orders_router
+from app.services.simulator import advance_active_orders
+
+
+async def _order_simulator_loop() -> None:
+    """Advance active orders in independent, short-lived DB sessions."""
+
+    while True:
+        try:
+            with session_scope() as session:
+                advance_active_orders(session)
+                session.commit()
+        except asyncio.CancelledError:
+            raise
+        except Exception:
+            # A transient database failure must not kill the application loop.
+            pass
+        await asyncio.sleep(2)
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-    """Validate configuration during startup without opening a database."""
+    """Validate configuration and run one order simulator per lifespan."""
 
     validate_settings()
-    yield
+    simulator_task = asyncio.create_task(_order_simulator_loop())
+    try:
+        yield
+    finally:
+        simulator_task.cancel()
+        with suppress(asyncio.CancelledError):
+            await simulator_task
 
 
 app = FastAPI(title="Twiggy Genie", lifespan=lifespan)
