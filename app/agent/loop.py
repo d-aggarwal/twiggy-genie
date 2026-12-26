@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 from app.agent.llm import _create_client
 from app.agent.gate import confirmation_gate
 from app.agent.mcp_client import MCPClient, MCPClientError, MCPToolResult
+from app.agent.prompt import build_system_prompt
 from app.config import get_settings
 from app.db import SessionLocal
 from app.models import Conversation, Message, User
@@ -26,16 +27,7 @@ from app.services.cart import view_cart
 
 MAX_TOOL_EXECUTIONS = 8
 MAX_HISTORY_TURNS = 12
-SYSTEM_PROMPT = (
-    "You are a food ordering assistant. Use only the discovered MCP tools. "
-    "Use the authoritative current-cart context for multi-turn edits. "
-    "For quantity changes use add_to_cart with mode='set'; for swaps use "
-    "replace_cart=true. If a cart reference is ambiguous, ask one clarifying question. "
-    "Use preview_order before place_order, and only use a confirmation ID returned "
-    "by the current preview. Never invent a confirmation ID."
-)
-
-
+SYSTEM_PROMPT = build_system_prompt()
 def _value(value: Any, key: str, default: Any = None) -> Any:
     if isinstance(value, Mapping):
         return value.get(key, default)
@@ -369,17 +361,16 @@ async def run_agent(
     messages = history_messages
     if conversation_state is None and conversation_history:
         messages = [dict(message) for message in conversation_history if message.get("role")]
-    if not any(message.get("role") == "system" for message in messages):
-        messages.insert(0, {"role": "system", "content": SYSTEM_PROMPT})
     cart = _cart_context(conversation_state)
-    if cart is not None:
-        messages.append(
-            {
-                "role": "system",
-                "content": "Authoritative current cart (always prefer this over older chat): "
-                + json.dumps(cart, ensure_ascii=False, default=str),
-            }
-        )
+    profile = conversation_state.user.profile if conversation_state is not None else None
+    messages = [message for message in messages if message.get("role") != "system"]
+    messages.insert(
+        0,
+        {
+            "role": "system",
+            "content": build_system_prompt(profile, cart),
+        },
+    )
     messages.append({"role": "user", "content": user_message})
     if conversation_state is not None:
         yield {
