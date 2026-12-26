@@ -7,6 +7,7 @@ import sys
 import uuid
 import asyncio
 from pathlib import Path
+from urllib.parse import urlparse
 
 import httpx
 import pytest
@@ -222,8 +223,13 @@ async def _run_mcp_order_flow(base_url: str, token: str, budget: int) -> str:
 def test_eval_user_can_complete_an_mcp_order_flow_against_localhost():
     """Exercise the actual Streamable HTTP MCP endpoint with a fresh eval user."""
 
-    engine = create_database_engine(os.environ["TEST_DATABASE_URL"])
     base_url = os.environ.get("MCP_TEST_BASE_URL", "http://localhost:8000").rstrip("/")
+    hostname = urlparse(base_url).hostname
+    is_local = hostname in {"localhost", "127.0.0.1", "::1"}
+    target = "local" if is_local else "remote"
+    print(f"Running MCP order flow against {target} deployment: {base_url}")
+
+    engine = create_database_engine(os.environ["TEST_DATABASE_URL"]) if is_local else None
     eval_body = {
         "diet": "veg",
         "allergens": ["peanut"],
@@ -238,22 +244,24 @@ def test_eval_user_can_complete_an_mcp_order_flow_against_localhost():
                 response = await client.post("/api/eval/token", json=eval_body)
             if response.status_code != 200:
                 pytest.fail(
-                    f"Local eval-token endpoint returned {response.status_code}: {response.text}"
+                    f"{target.capitalize()} eval-token endpoint returned "
+                    f"{response.status_code}: {response.text}"
                 )
             assert set(response.json()) == {"token"}
             return response.json()["token"]
 
         token = asyncio.run(create_eval_token())
-        with Session(engine) as session:
-            token_record = session.scalar(
-                select(ApiToken).where(ApiToken.token_hash == token_hash(token))
-            )
-            if token_record is None:
-                pytest.fail(
-                    "The local server did not use TEST_DATABASE_URL. Start it with "
-                    "DATABASE_URL set to TEST_DATABASE_URL."
+        if is_local:
+            with Session(engine) as session:
+                token_record = session.scalar(
+                    select(ApiToken).where(ApiToken.token_hash == token_hash(token))
                 )
-            user_id = token_record.user_id
+                if token_record is None:
+                    pytest.fail(
+                        "The local server did not use TEST_DATABASE_URL. Start it with "
+                        "DATABASE_URL set to TEST_DATABASE_URL."
+                    )
+                user_id = token_record.user_id
 
         asyncio.run(
             _run_mcp_order_flow(
@@ -263,7 +271,7 @@ def test_eval_user_can_complete_an_mcp_order_flow_against_localhost():
             )
         )
     finally:
-        if user_id is not None:
+        if is_local and user_id is not None:
             with Session(engine) as session:
                 order_ids = select(Order.id).where(Order.user_id == user_id)
                 session.execute(
@@ -281,4 +289,5 @@ def test_eval_user_can_complete_an_mcp_order_flow_against_localhost():
                 session.execute(delete(Profile).where(Profile.user_id == user_id))
                 session.execute(delete(User).where(User.id == user_id))
                 session.commit()
-        engine.dispose()
+        if engine is not None:
+            engine.dispose()
