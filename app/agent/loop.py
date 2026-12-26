@@ -5,18 +5,32 @@ from __future__ import annotations
 import asyncio
 import inspect
 import json
+import re
+import uuid
 from collections.abc import AsyncIterator, Mapping, Sequence
+from dataclasses import dataclass
 from typing import Any
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
 
 from app.agent.llm import _create_client
 from app.agent.gate import confirmation_gate
 from app.agent.mcp_client import MCPClient, MCPClientError, MCPToolResult
 from app.config import get_settings
+from app.db import SessionLocal
+from app.models import Conversation, Message, User
+from app.security import user_from_token
+from app.services.cart import view_cart
 
 
 MAX_TOOL_EXECUTIONS = 8
+MAX_HISTORY_TURNS = 12
 SYSTEM_PROMPT = (
     "You are a food ordering assistant. Use only the discovered MCP tools. "
+    "Use the authoritative current-cart context for multi-turn edits. "
+    "For quantity changes use add_to_cart with mode='set'; for swaps use "
+    "replace_cart=true. If a cart reference is ambiguous, ask one clarifying question. "
     "Use preview_order before place_order, and only use a confirmation ID returned "
     "by the current preview. Never invent a confirmation ID."
 )
@@ -60,6 +74,190 @@ def _assistant_message(message: Any, calls: Sequence[Any]) -> dict[str, Any]:
             for index, call in enumerate(calls)
         ]
     return result
+
+
+_SECRET_PATTERNS = (
+    re.compile(r"(?i)(bearer\s+)[^\s,;]+"),
+    re.compile(r"(?i)((?:api[_-]?key|token|password|secret)\s*[:=]\s*)[^\s,;]+"),
+)
+
+
+def _safe_text(value: Any, bearer_token: str) -> str:
+    text = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False, default=str)
+    if bearer_token:
+        text = text.replace(bearer_token, "[REDACTED]")
+    for pattern in _SECRET_PATTERNS:
+        text = pattern.sub(r"\1[REDACTED]", text)
+    return text
+
+
+def _safe_metadata(value: Any, bearer_token: str) -> Any:
+    if isinstance(value, str):
+        return _safe_text(value, bearer_token)
+    if isinstance(value, Mapping):
+        return {str(key): _safe_metadata(item, bearer_token) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_safe_metadata(item, bearer_token) for item in value]
+    return value
+
+
+@dataclass
+class _ConversationState:
+    session: Session
+    conversation: Conversation
+    user: User
+    turn_id: uuid.UUID
+    next_sequence: int
+    history_rows: list[Message]
+    owns_session: bool = False
+
+
+def _history_messages(
+    rows: Sequence[Message],
+    *,
+    max_history_turns: int = MAX_HISTORY_TURNS,
+) -> list[dict[str, Any]]:
+    """Convert stored messages back to provider messages, keeping whole turns."""
+
+    if not rows:
+        return []
+    turn_ids: list[uuid.UUID] = []
+    for row in rows:
+        if row.turn_id not in turn_ids:
+            turn_ids.append(row.turn_id)
+    selected = set(turn_ids[-max_history_turns:])
+    return [
+        {
+            "role": row.role,
+            "content": row.content,
+            **(
+                {"tool_calls": row.message_metadata["tool_calls"]}
+                if row.role == "assistant"
+                and isinstance(row.message_metadata, Mapping)
+                and row.message_metadata.get("tool_calls")
+                else {}
+            ),
+            **(
+                {"tool_call_id": row.tool_call_id, "name": row.tool_name}
+                if row.role == "tool"
+                else {}
+            ),
+        }
+        for row in rows
+        if row.turn_id in selected
+    ]
+
+
+def _visible_confirmation_from_rows(rows: Sequence[Message]) -> dict[str, Any] | None:
+    for row in reversed(rows):
+        metadata = row.message_metadata
+        if isinstance(metadata, Mapping) and metadata.get("visible_preview"):
+            preview = metadata.get("preview")
+            if isinstance(preview, Mapping) and preview.get("confirmation_id"):
+                return dict(preview)
+    return None
+
+
+def _open_conversation(
+    conversation_id: str | uuid.UUID | None,
+    bearer_token: str,
+    *,
+    session: Session | None,
+    user: User | None,
+) -> _ConversationState | None:
+    owns_session = session is None
+    db = session or SessionLocal()
+    try:
+        authenticated_user = user or user_from_token(db, bearer_token)
+        if authenticated_user is None:
+            if conversation_id is not None:
+                raise ValueError("Conversation is not available.")
+            db.close() if owns_session else None
+            return None
+        if conversation_id is None:
+            conversation = Conversation(user_id=authenticated_user.id)
+            db.add(conversation)
+            db.flush()
+        else:
+            try:
+                parsed_id = conversation_id if isinstance(conversation_id, uuid.UUID) else uuid.UUID(str(conversation_id))
+            except (TypeError, ValueError) as exc:
+                raise ValueError("Conversation is not available.") from exc
+            conversation = db.scalar(
+                select(Conversation).where(
+                    Conversation.id == parsed_id,
+                    Conversation.user_id == authenticated_user.id,
+                )
+            )
+            if conversation is None:
+                raise ValueError("Conversation is not available.")
+        rows = db.scalars(
+            select(Message)
+            .where(Message.conversation_id == conversation.id)
+            .order_by(Message.sequence)
+        ).all()
+        next_sequence = max((row.sequence for row in rows), default=0) + 1
+        return _ConversationState(
+            session=db,
+            conversation=conversation,
+            user=authenticated_user,
+            turn_id=uuid.uuid4(),
+            next_sequence=next_sequence,
+            history_rows=list(rows),
+            owns_session=owns_session,
+        )
+    except Exception:
+        if owns_session:
+            db.rollback()
+            db.close()
+        raise
+
+
+def _save_message(
+    state: _ConversationState,
+    *,
+    role: str,
+    content: Any,
+    bearer_token: str,
+    metadata: Mapping[str, Any] | None = None,
+    tool_call_id: str | None = None,
+    tool_name: str | None = None,
+) -> Message:
+    row = Message(
+        conversation_id=state.conversation.id,
+        role=role,
+        content=_safe_text(content, bearer_token),
+        turn_id=state.turn_id,
+        sequence=state.next_sequence,
+        tool_call_id=tool_call_id,
+        tool_name=tool_name,
+        message_metadata=_safe_metadata(metadata, bearer_token) if metadata is not None else None,
+    )
+    state.next_sequence += 1
+    state.session.add(row)
+    state.session.flush()
+    state.session.commit()
+    return row
+
+
+def _mark_visible_preview(state: _ConversationState | None, row: Message, preview: Mapping[str, Any]) -> None:
+    if state is None:
+        return
+    row.message_metadata = {
+        **(row.message_metadata or {}),
+        "visible_preview": True,
+        "preview": dict(preview),
+    }
+    state.session.commit()
+
+
+def _cart_context(state: _ConversationState | None) -> dict[str, Any] | None:
+    if state is None:
+        return None
+    try:
+        return view_cart(state.session, state.user)
+    except Exception:
+        return None
 
 
 async def _completion(
@@ -131,6 +329,10 @@ async def run_agent(
     llm_client: Any | None = None,
     mcp_client: Any | None = None,
     max_tool_executions: int = MAX_TOOL_EXECUTIONS,
+    conversation_id: str | uuid.UUID | None = None,
+    session: Session | None = None,
+    user: User | None = None,
+    max_history_turns: int = MAX_HISTORY_TURNS,
 ) -> AsyncIterator[dict[str, Any]]:
     """Yield agent events while reasoning through MCP tools."""
 
@@ -138,12 +340,58 @@ async def run_agent(
     client = mcp_client or MCPClient(mcp_endpoint or "", bearer_token)
     llm = llm_client or _create_client()
     model = get_settings().llm_model if llm_client is None else None
+    conversation_state: _ConversationState | None = None
+    try:
+        conversation_state = _open_conversation(
+            conversation_id,
+            bearer_token,
+            session=session,
+            user=user,
+        )
+    except Exception as exc:
+        yield {"type": "error", "error": str(exc)}
+        yield {"type": "done"}
+        return
+
+    if conversation_state is not None:
+        stored_rows = conversation_state.history_rows
+        history_messages = _history_messages(
+            stored_rows,
+            max_history_turns=max_history_turns,
+        )
+        saved_preview = _visible_confirmation_from_rows(stored_rows)
+    else:
+        stored_rows = []
+        history_messages = [dict(message) for message in conversation_history if message.get("role")]
+        saved_preview = _visible_confirmation_from_history(conversation_history)
+
     # Preview/confirmation events are UI state, not provider chat messages.
-    messages = [dict(message) for message in conversation_history if message.get("role")]
-    saved_preview = _visible_confirmation_from_history(conversation_history)
+    messages = history_messages
+    if conversation_state is None and conversation_history:
+        messages = [dict(message) for message in conversation_history if message.get("role")]
     if not any(message.get("role") == "system" for message in messages):
         messages.insert(0, {"role": "system", "content": SYSTEM_PROMPT})
+    cart = _cart_context(conversation_state)
+    if cart is not None:
+        messages.append(
+            {
+                "role": "system",
+                "content": "Authoritative current cart (always prefer this over older chat): "
+                + json.dumps(cart, ensure_ascii=False, default=str),
+            }
+        )
     messages.append({"role": "user", "content": user_message})
+    if conversation_state is not None:
+        yield {
+            "type": "conversation",
+            "conversation_id": str(conversation_state.conversation.id),
+        }
+        _save_message(
+            conversation_state,
+            role="user",
+            content=user_message,
+            bearer_token=bearer_token,
+        )
 
     try:
         if own_mcp_client:
@@ -159,12 +407,28 @@ async def run_agent(
             calls = _tool_calls(message)
             text = _value(message, "content")
             if text:
+                if not calls and conversation_state is not None:
+                    _save_message(
+                        conversation_state,
+                        role="assistant",
+                        content=text,
+                        bearer_token=bearer_token,
+                    )
                 yield {"type": "text", "content": text}
             if not calls:
                 yield {"type": "done"}
                 return
 
-            messages.append(_assistant_message(message, calls))
+            assistant_message = _assistant_message(message, calls)
+            messages.append(assistant_message)
+            if conversation_state is not None:
+                _save_message(
+                    conversation_state,
+                    role="assistant",
+                    content=assistant_message.get("content") or "",
+                    bearer_token=bearer_token,
+                    metadata={"tool_calls": assistant_message["tool_calls"]},
+                )
             for index, call in enumerate(calls):
                 if executions >= max_tool_executions:
                     yield {
@@ -216,6 +480,16 @@ async def run_agent(
                                 "content": blocked.content,
                             }
                         )
+                        if conversation_state is not None:
+                            _save_message(
+                                conversation_state,
+                                role="tool",
+                                content=blocked.content,
+                                bearer_token=bearer_token,
+                                metadata={"is_error": True},
+                                tool_call_id=call_id,
+                                tool_name=name,
+                            )
                         continue
 
                 try:
@@ -226,6 +500,20 @@ async def run_agent(
                     return
                 executions += 1
                 payload = _result_payload(result)
+                tool_row = None
+                if conversation_state is not None:
+                    tool_row = _save_message(
+                        conversation_state,
+                        role="tool",
+                        content=result.content,
+                        bearer_token=bearer_token,
+                        metadata={
+                            "structured_content": result.structured_content,
+                            "is_error": result.is_error,
+                        },
+                        tool_call_id=call_id,
+                        tool_name=name,
+                    )
                 yield {"type": "tool_end", "name": name, "call_id": call_id, "result": payload}
                 confirmation = _confirmation_payload(name, result)
                 if confirmation is not None:
@@ -234,6 +522,7 @@ async def run_agent(
                     # caller stores this emitted event in the next history.
                     event_type = "preview" if name == "preview_order" else "confirmation_prompt"
                     yield {"type": event_type, "preview": confirmation}
+                    _mark_visible_preview(conversation_state, tool_row, confirmation)
                 cart = _cart_payload(name, result)
                 if cart is not None:
                     yield {"type": "cart", "cart": cart}
@@ -251,3 +540,5 @@ async def run_agent(
     finally:
         if own_mcp_client:
             await client.close()
+        if conversation_state is not None and conversation_state.owns_session:
+            conversation_state.session.close()

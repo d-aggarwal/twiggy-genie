@@ -303,8 +303,16 @@ class Message(Base):
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     conversation_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("conversations.id", ondelete="CASCADE"), nullable=False, index=True)
     role: Mapped[str] = mapped_column(String(32), nullable=False)
-    content: Mapped[str] = mapped_column(Text, nullable=False)
+    content: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    turn_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False, default=uuid.uuid4, index=True)
+    sequence: Mapped[int] = mapped_column(Integer, nullable=False)
+    tool_call_id: Mapped[str | None] = mapped_column(String(255), index=True)
+    tool_name: Mapped[str | None] = mapped_column(String(128))
     message_metadata: Mapped[dict[str, Any] | None] = mapped_column("metadata", JSON_TYPE)
     created_at: Mapped[datetime] = mapped_column(UTC_TIMESTAMP, nullable=False, server_default=func.now())
+
+    __table_args__ = (
+        UniqueConstraint("conversation_id", "sequence", name="uq_messages_conversation_sequence"),
+    )
 
     conversation: Mapped[Conversation] = relationship(back_populates="messages")
