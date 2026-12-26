@@ -9,6 +9,7 @@ from collections.abc import AsyncIterator, Mapping, Sequence
 from typing import Any
 
 from app.agent.llm import _create_client
+from app.agent.gate import confirmation_gate
 from app.agent.mcp_client import MCPClient, MCPClientError, MCPToolResult
 from app.config import get_settings
 
@@ -96,6 +97,31 @@ def _cart_payload(tool_name: str, result: MCPToolResult) -> Any:
     return None
 
 
+def _visible_confirmation_from_history(history: Sequence[Mapping[str, Any]]) -> dict[str, Any] | None:
+    """Recover only confirmation events that the caller previously displayed."""
+
+    for message in reversed(history):
+        if message.get("type") not in {"preview", "confirmation_prompt"}:
+            continue
+        preview = message.get("preview")
+        if isinstance(preview, Mapping) and preview.get("confirmation_id"):
+            return dict(preview)
+    return None
+
+
+def _confirmation_payload(name: str, result: MCPToolResult) -> dict[str, Any] | None:
+    if name == "preview_order" and isinstance(result.structured_content, Mapping):
+        if result.structured_content.get("confirmation_id"):
+            return dict(result.structured_content)
+    if name == "place_order" and isinstance(result.structured_content, Mapping):
+        if (
+            result.structured_content.get("needs_second_confirmation")
+            or result.structured_content.get("status") == "needs_second_confirmation"
+        ) and result.structured_content.get("confirmation_id"):
+            return dict(result.structured_content)
+    return None
+
+
 async def run_agent(
     user_message: str,
     conversation_history: Sequence[Mapping[str, Any]],
@@ -112,7 +138,9 @@ async def run_agent(
     client = mcp_client or MCPClient(mcp_endpoint or "", bearer_token)
     llm = llm_client or _create_client()
     model = get_settings().llm_model if llm_client is None else None
-    messages = [dict(message) for message in conversation_history]
+    # Preview/confirmation events are UI state, not provider chat messages.
+    messages = [dict(message) for message in conversation_history if message.get("role")]
+    saved_preview = _visible_confirmation_from_history(conversation_history)
     if not any(message.get("role") == "system" for message in messages):
         messages.insert(0, {"role": "system", "content": SYSTEM_PROMPT})
     messages.append({"role": "user", "content": user_message})
@@ -162,6 +190,34 @@ async def run_agent(
 
                 call_id = _value(call, "id", f"tool-call-{executions}-{index}")
                 yield {"type": "tool_start", "name": name, "arguments": arguments, "call_id": call_id}
+
+                if name == "place_order":
+                    decision = confirmation_gate(
+                        user_message,
+                        saved_preview,
+                        arguments.get("confirmation_id"),
+                    )
+                    if not decision.allowed:
+                        blocked = MCPToolResult(
+                            f"place_order blocked by confirmation gate: {decision.reason}",
+                            is_error=True,
+                        )
+                        yield {
+                            "type": "tool_end",
+                            "name": name,
+                            "call_id": call_id,
+                            "result": _result_payload(blocked),
+                        }
+                        messages.append(
+                            {
+                                "role": "tool",
+                                "tool_call_id": call_id,
+                                "name": name,
+                                "content": blocked.content,
+                            }
+                        )
+                        continue
+
                 try:
                     result = await client.call_tool(name, arguments)
                 except MCPClientError as exc:
@@ -171,6 +227,13 @@ async def run_agent(
                 executions += 1
                 payload = _result_payload(result)
                 yield {"type": "tool_end", "name": name, "call_id": call_id, "result": payload}
+                confirmation = _confirmation_payload(name, result)
+                if confirmation is not None:
+                    # This state is intentionally not assigned to saved_preview
+                    # in the current turn. It becomes eligible only if the
+                    # caller stores this emitted event in the next history.
+                    event_type = "preview" if name == "preview_order" else "confirmation_prompt"
+                    yield {"type": event_type, "preview": confirmation}
                 cart = _cart_payload(name, result)
                 if cart is not None:
                     yield {"type": "cart", "cart": cart}
