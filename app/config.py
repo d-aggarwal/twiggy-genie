@@ -23,6 +23,7 @@ class Settings(BaseSettings):
     llm_api_key: SecretStr
     llm_base_url: str
     llm_model: str
+    mcp_endpoint: str | None = None
     mcp_allowed_hosts: list[str] = ["localhost:*", "127.0.0.1:*", "[::1]:*"]
     mcp_allowed_origins: list[str] = ["http://localhost:6274"]
 
