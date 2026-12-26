@@ -43,6 +43,18 @@ class Credentials(BaseModel):
         return value
 
 
+class SignupCredentials(Credentials):
+    delivery_address: str = Field(min_length=1, max_length=2000)
+
+    @field_validator("delivery_address")
+    @classmethod
+    def normalize_delivery_address(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("Delivery address must not be blank.")
+        return value
+
+
 class AuthResponse(BaseModel):
     token: str
     user: dict[str, Any]
@@ -66,7 +78,7 @@ def _auth_response(user: User, raw_token: str) -> AuthResponse:
 
 @router.post("/signup", response_model=AuthResponse, status_code=201)
 def signup(
-    credentials: Credentials,
+    credentials: SignupCredentials,
     response: Response,
     session: Session = Depends(get_db),
 ) -> AuthResponse:
@@ -79,7 +91,7 @@ def signup(
         )
 
     user = User(email=credentials.email, password_hash=hash_password(credentials.password))
-    user.profile = Profile(allergens=[])
+    user.profile = Profile(allergens=[], delivery_address=credentials.delivery_address)
     session.add(user)
     try:
         session.flush()

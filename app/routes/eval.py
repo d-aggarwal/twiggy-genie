@@ -74,6 +74,9 @@ def create_eval_token(
         diet=request.diet,
         allergens=request.allergens,
         city=request.city,
+        delivery_address=(
+            f"{request.city} (city-level evaluation location; exact street address not provided)"
+        ),
         lat=lat,
         lng=lng,
         budget=request.budget,

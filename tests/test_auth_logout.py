@@ -48,7 +48,11 @@ def test_logout_returns_204_and_revokes_bearer_token():
         with TestClient(app) as client:
             signup = client.post(
                 "/api/auth/signup",
-                json={"email": email, "password": "correct-password"},
+                json={
+                    "email": email,
+                    "password": "correct-password",
+                    "delivery_address": "1 Test Street",
+                },
             )
             assert signup.status_code == 201
             token = signup.json()["token"]

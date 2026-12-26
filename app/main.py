@@ -6,9 +6,11 @@ import asyncio
 from contextlib import suppress
 
 from fastapi import FastAPI, Request
+from fastapi.openapi.utils import get_openapi
 from fastapi.responses import JSONResponse
+from fastapi.middleware.cors import CORSMiddleware
 
-from app.config import validate_settings
+from app.config import get_settings, validate_settings
 from app.db import session_scope
 from app.errors import AppError
 from app.mcp_server import create_mcp_http_app, create_mcp_server, mcp_http_proxy
@@ -56,6 +58,22 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(title="Twiggy Genie", lifespan=lifespan)
+settings = get_settings()
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.mcp_allowed_origins,
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=[
+        "Authorization",
+        "Content-Type",
+        "Accept",
+        "MCP-Session-Id",
+        "Last-Event-ID",
+        "MCP-Protocol-Version",
+    ],
+    expose_headers=["MCP-Session-Id"],
+)
 app.include_router(auth_router)
 app.include_router(cart_router)
 app.include_router(catalog_router)
@@ -85,6 +103,46 @@ async def health() -> dict[str, bool]:
     """Report process health without requiring external services."""
 
     return {"ok": True}
+
+
+_PROTECTED_REST_PREFIXES = (
+    "/api/cart",
+    "/api/restaurants",
+    "/api/profile",
+    "/api/orders",
+)
+
+
+def _custom_openapi() -> dict:
+    if app.openapi_schema:
+        return app.openapi_schema
+
+    schema = get_openapi(
+        title=app.title,
+        version=app.version,
+        routes=app.routes,
+    )
+    schema.setdefault("components", {}).setdefault("securitySchemes", {})[
+        "BearerAuth"
+    ] = {
+        "type": "http",
+        "scheme": "bearer",
+    }
+
+    for path, operations in schema.get("paths", {}).items():
+        is_protected = path == "/api/auth/logout" or path.startswith(
+            _PROTECTED_REST_PREFIXES
+        )
+        if is_protected:
+            for operation in operations.values():
+                if isinstance(operation, dict):
+                    operation["security"] = [{"BearerAuth": []}]
+
+    app.openapi_schema = schema
+    return schema
+
+
+app.openapi = _custom_openapi
 
 
 # Mount MCP after all existing API and web routes have been registered.

@@ -61,6 +61,8 @@ def test_eval_token_creation_validation_and_authentication():
             second = client.post("/api/eval/token", json=body)
             assert first.status_code == 200
             assert second.status_code == 200
+            assert set(first.json()) == {"token"}
+            assert set(second.json()) == {"token"}
 
             first_token = first.json()["token"]
             second_token = second.json()["token"]
@@ -90,6 +92,9 @@ def test_eval_token_creation_validation_and_authentication():
                 assert first_user.profile.diet == "jain"
                 assert first_user.profile.allergens == ["peanuts"]
                 assert first_user.profile.city == "Pune"
+                assert first_user.profile.delivery_address == (
+                    "Pune (city-level evaluation location; exact street address not provided)"
+                )
                 assert first_user.profile.budget == 500
                 expected_lat, expected_lng = location_for_city("Pune")
                 assert first_user.profile.lat == expected_lat
@@ -129,4 +134,86 @@ def test_eval_token_creation_validation_and_authentication():
                 if user is not None:
                     session.delete(user)
             session.commit()
+        engine.dispose()
+
+
+def test_normal_signup_requires_non_empty_address():
+    engine = _test_engine_or_skip()
+    email = f"signup-{uuid.uuid4().hex}@example.com"
+
+    def override_get_db():
+        with Session(engine) as session:
+            yield session
+
+    app.dependency_overrides[get_db] = override_get_db
+    try:
+        with TestClient(app) as client:
+            response = client.post(
+                "/api/auth/signup",
+                json={
+                    "email": email,
+                    "password": "correct-password",
+                    "delivery_address": "  42 Residency Road  ",
+                },
+            )
+            assert response.status_code == 201
+
+            profile = client.get(
+                "/api/profile",
+                headers={"Authorization": f"Bearer {response.json()['token']}"},
+            )
+            assert profile.status_code == 200
+            assert profile.json()["delivery_address"] == "42 Residency Road"
+
+            missing = client.post(
+                "/api/auth/signup",
+                json={"email": f"missing-{email}", "password": "correct-password"},
+            )
+            assert missing.status_code == 422
+            assert any(
+                error["loc"][-1] == "delivery_address"
+                for error in missing.json()["detail"]
+            )
+
+            null = client.post(
+                "/api/auth/signup",
+                json={
+                    "email": f"null-{email}",
+                    "password": "correct-password",
+                    "delivery_address": None,
+                },
+            )
+            assert null.status_code == 422
+            assert any(
+                error["loc"][-1] == "delivery_address"
+                for error in null.json()["detail"]
+            )
+
+            blank = client.post(
+                "/api/auth/signup",
+                json={
+                    "email": f"blank-{email}",
+                    "password": "correct-password",
+                    "delivery_address": "   ",
+                },
+            )
+            assert blank.status_code == 422
+            assert any(
+                error["loc"][-1] == "delivery_address"
+                and "must not be blank" in error["msg"]
+                for error in blank.json()["detail"]
+            )
+    finally:
+        app.dependency_overrides.pop(get_db, None)
+        with Session(engine) as session:
+            user = session.query(User).filter_by(email=email).one_or_none()
+            if user is not None:
+                session.query(ApiToken).filter_by(user_id=user.id).delete(
+                    synchronize_session=False
+                )
+                session.query(Profile).filter_by(user_id=user.id).delete(
+                    synchronize_session=False
+                )
+                session.delete(user)
+                session.commit()
         engine.dispose()
