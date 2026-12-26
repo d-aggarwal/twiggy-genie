@@ -63,10 +63,11 @@ def cart_context():
 
 
 def _client(context, user):
-    session, _, _, _, _, _, _ = context
+    _, engine, _, _, _, _, _ = context
     app.dependency_overrides[current_user] = lambda: user
     def override_db():
-        yield session
+        with Session(engine) as request_session:
+            yield request_session
     app.dependency_overrides[get_db] = override_db
     return TestClient(app)
 

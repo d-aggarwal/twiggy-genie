@@ -124,7 +124,16 @@ def test_each_user_can_discover_and_view_only_their_own_cart(mcp_context):
     for index, token in enumerate(tokens):
         listed = _rpc(client, token, "tools/list", index + 1)
         assert listed.status_code == 200
-        assert [tool["name"] for tool in listed.json()["result"]["tools"]] == ["view_cart"]
+        assert [tool["name"] for tool in listed.json()["result"]["tools"]] == [
+            "view_cart",
+            "search_restaurants",
+            "get_menu",
+            "add_to_cart",
+            "preview_order",
+            "place_order",
+            "track_order",
+            "cancel_order",
+        ]
 
         called = _rpc(client, token, "tools/call", index + 10, {"name": "view_cart", "arguments": {}})
         assert called.status_code == 200
