@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import CartPanel from "../components/CartPanel";
 import Message from "../components/Message";
 import PreviewCard from "../components/PreviewCard";
+import OrderStatus from "../components/OrderStatus";
 import { confirmOrderAction } from "../cartUi";
 import { applyAssistantEvent, parseSSEStream } from "../sse";
 
@@ -18,12 +19,18 @@ function updateMessage(setMessages, id, update) {
   setMessages((current) => current.map((message) => message.id === id ? update(message) : message));
 }
 
+function orderIdFromToolResult(result) {
+  const structured = result?.structured_content;
+  return structured?.order_id || structured?.order?.order_id || result?.order_id || null;
+}
+
 export default function Chat({ user, onBackProfile, onAuthExpired }) {
   const [messages, setMessages] = useState([]);
   const [draft, setDraft] = useState("");
   const [conversationId, setConversationId] = useState(null);
   const [cart, setCart] = useState(null);
   const [preview, setPreview] = useState(null);
+  const [orderIds, setOrderIds] = useState([]);
   const [sending, setSending] = useState(false);
   const [requestError, setRequestError] = useState("");
   const bottomRef = useRef(null);
@@ -72,7 +79,11 @@ export default function Chat({ user, onBackProfile, onAuthExpired }) {
           updateMessage(setMessages, assistantId, (message) => applyAssistantEvent(message, event));
         }
         else if (event.type === "tool_end") {
-          if (event.name === "place_order" && event.result?.structured_content?.status === "placed") setPreview(null);
+          if (event.name === "place_order" && String(event.result?.structured_content?.status || "").toLowerCase() === "placed") {
+            setPreview(null);
+            const orderId = orderIdFromToolResult(event.result);
+            if (orderId) setOrderIds((current) => current.includes(orderId) ? current : [...current, orderId]);
+          }
           updateMessage(setMessages, assistantId, (message) => applyAssistantEvent(message, event));
         }
         else if (["text", "tool_start", "error", "parse_error"].includes(event.type)) updateMessage(setMessages, assistantId, (message) => applyAssistantEvent(message, event));
@@ -104,6 +115,6 @@ export default function Chat({ user, onBackProfile, onAuthExpired }) {
       <form className="chat-composer" onSubmit={submit}><textarea rows="2" value={draft} disabled={sending} placeholder="Ask Twiggy Genie anything about your next meal…" onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); submit(event); } }} /><button className="primary" disabled={sending || !draft.trim()}>{sending ? "Thinking…" : "Send"}</button></form>
       {sending && <p className="chat-loading" role="status">Twiggy Genie is working…</p>}
     </section>
-    <aside className="chat-sidebar"><CartPanel cart={cart} />{preview && <PreviewCard preview={preview} restaurantName={preview.restaurant_name || cart?.restaurant_name} onConfirm={confirmOrder} onCancel={() => setPreview(null)} />}</aside>
+    <aside className="chat-sidebar"><CartPanel cart={cart} />{preview && <PreviewCard preview={preview} restaurantName={preview.restaurant_name || cart?.restaurant_name} onConfirm={confirmOrder} onCancel={() => setPreview(null)} />}{orderIds.map((orderId) => <OrderStatus key={orderId} orderId={orderId} />)}</aside>
   </main>;
 }
