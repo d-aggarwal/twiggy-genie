@@ -17,6 +17,10 @@ venv/
 .vscode/
 .idea/
 
+# Frontend build artifacts
+web/node_modules/
+web/dist/
+
 # OS
 .DS_Store
 Thumbs.db

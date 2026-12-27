@@ -4,10 +4,12 @@ from contextlib import asynccontextmanager
 from collections.abc import AsyncIterator
 import asyncio
 from contextlib import suppress
+from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.openapi.utils import get_openapi
 from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings, validate_settings
@@ -82,6 +84,32 @@ app.include_router(eval_router)
 app.include_router(profile_router)
 app.include_router(orders_router)
 app.include_router(chat_router)
+
+
+WEB_DIST = Path(__file__).resolve().parent.parent / "web" / "dist"
+
+
+@app.middleware("http")
+async def serve_frontend(request: Request, call_next):
+    """Serve the built SPA without intercepting API or MCP requests."""
+
+    path = request.url.path
+    if path.startswith("/api") or path == "/mcp" or path.startswith("/mcp/"):
+        return await call_next(request)
+
+    if WEB_DIST.is_dir():
+        requested = (WEB_DIST / path.lstrip("/")).resolve()
+        try:
+            requested.relative_to(WEB_DIST.resolve())
+        except ValueError:
+            requested = WEB_DIST / "index.html"
+        if requested.is_file():
+            return FileResponse(requested)
+        index = WEB_DIST / "index.html"
+        if index.is_file():
+            return FileResponse(index)
+
+    return await call_next(request)
 
 
 @app.exception_handler(AppError)
