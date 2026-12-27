@@ -5,7 +5,7 @@ const cities = ["Bengaluru", "Mumbai", "Delhi", "Hyderabad", "Chennai", "Pune"];
 const diets = [["veg", "Vegetarian"], ["jain", "Jain"], ["eggetarian", "Eggetarian"], ["nonveg", "Non-vegetarian"]];
 const allergens = [["dairy", "Dairy"], ["egg", "Egg"], ["gluten", "Gluten"], ["peanut", "Peanut"], ["peanuts", "Peanuts"], ["shellfish", "Shellfish"], ["soy", "Soy"], ["tree_nut", "Tree nut"]];
 
-export default function Profile({ user, token, onLogout }) {
+export default function Profile({ user, token, onOpenChat, onLogout }) {
   const [profile, setProfile] = useState({ city: "", diet: "", allergens: [], budget: "" });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -26,7 +26,7 @@ export default function Profile({ user, token, onLogout }) {
 
   if (loading) return <main className="page-shell"><p>Loading your profile…</p></main>;
   return <main className="page-shell">
-    <header className="topbar"><div><p className="eyebrow">TWIGGY GENIE</p><h1>Your food profile</h1></div><button className="ghost" onClick={async () => { await logout(); onLogout(); }}>Log out</button></header>
+    <header className="topbar"><div><p className="eyebrow">TWIGGY GENIE</p><h1>Your food profile</h1></div><div className="header-actions"><button className="secondary" onClick={onOpenChat}>Open chat</button><button className="ghost" onClick={async () => { await logout(); onLogout(); }}>Log out</button></div></header>
     <p className="muted">Signed in as {user.email}</p>
     {token && <section className="token-card"><h2>Your MCP token</h2><p>Copy this newly issued bearer token now. For your security, it is shown only once and is not saved by the frontend.</p><div className="token-row"><code>{token}</code><button className="secondary" onClick={copyToken}>{copied ? "Copied" : "Copy token"}</button></div></section>}
     <section className="profile-card"><form onSubmit={save}>

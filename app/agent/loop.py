@@ -60,12 +60,26 @@ def _assistant_message(message: Any, calls: Sequence[Any]) -> dict[str, Any]:
                 "type": "function",
                 "function": {
                     "name": _value(_value(call, "function"), "name"),
-                    "arguments": _value(_value(call, "function"), "arguments", "{}"),
+                    "arguments": _tool_arguments_json(
+                        _value(_value(call, "function"), "arguments", "{}")
+                    ),
                 },
             }
             for index, call in enumerate(calls)
         ]
     return result
+
+
+def _tool_arguments_json(raw_arguments: Any) -> str:
+    """Return tool arguments in the JSON-string form required by chat APIs."""
+
+    try:
+        arguments = _parse_tool_arguments(raw_arguments)
+    except (TypeError, ValueError, json.JSONDecodeError):
+        # Preserve malformed strings for the existing validation path, but never
+        # send a non-string value back to an OpenAI-compatible provider.
+        return raw_arguments if isinstance(raw_arguments, str) else json.dumps(raw_arguments, ensure_ascii=False, default=str)
+    return json.dumps(arguments, ensure_ascii=False, separators=(",", ":"))
 
 
 _SECRET_PATTERNS = (

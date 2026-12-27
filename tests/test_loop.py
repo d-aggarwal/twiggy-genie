@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -143,6 +144,83 @@ async def test_tool_results_are_added_to_the_next_llm_request() -> None:
         "name": "search_restaurants",
         "content": '{"restaurants": ["R1"]}',
     }
+
+
+@pytest.mark.anyio
+async def test_zero_search_results_followed_by_text_preserves_valid_tool_message_format(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("app.agent.loop._open_conversation", lambda *_args, **_kwargs: None)
+    llm = FakeLLM(
+        [
+            _response(calls=[SimpleNamespace(
+                id="search-call",
+                function=SimpleNamespace(
+                    name="search_restaurants",
+                    # Some providers expose already-decoded arguments.
+                    arguments={"city": "Bengaluru", "max_price": 500, "spice_level": "spicy"},
+                ),
+            )]),
+            _response(content="No matching restaurants were found."),
+        ]
+    )
+    mcp = FakeMCP({
+        "search_restaurants": MCPToolResult(
+            '{"restaurants": [], "total_matches": 0, "hint": "No matching restaurants found."}',
+            structured_content={
+                "restaurants": [],
+                "total_matches": 0,
+                "hint": "No matching restaurants found.",
+            },
+        )
+    })
+
+    events = await _events(
+        user_message="Find spicy vegetarian food in Bengaluru under 500",
+        conversation_history=[],
+        bearer_token="test-token",
+        llm_client=llm,
+        mcp_client=mcp,
+    )
+
+    assert [event["type"] for event in events] == ["tool_start", "tool_end", "text", "done"]
+    assert mcp.calls == [("search_restaurants", {"city": "Bengaluru", "max_price": 500, "spice_level": "spicy"})]
+    next_messages = llm.requests[1]["messages"]
+    assistant = next_messages[-2]
+    tool = next_messages[-1]
+    assert assistant["role"] == "assistant"
+    assert assistant["tool_calls"][0]["id"] == "search-call"
+    assert isinstance(assistant["tool_calls"][0]["function"]["arguments"], str)
+    assert json.loads(assistant["tool_calls"][0]["function"]["arguments"]) == {
+        "city": "Bengaluru", "max_price": 500, "spice_level": "spicy"
+    }
+    assert tool == {
+        "role": "tool",
+        "tool_call_id": "search-call",
+        "name": "search_restaurants",
+        "content": '{"restaurants": [], "total_matches": 0, "hint": "No matching restaurants found."}',
+    }
+
+
+@pytest.mark.anyio
+async def test_malformed_tool_arguments_stop_before_a_second_llm_request(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("app.agent.loop._open_conversation", lambda *_args, **_kwargs: None)
+    llm = FakeLLM(
+        [_response(calls=[SimpleNamespace(
+            id="bad-call",
+            function=SimpleNamespace(name="search_restaurants", arguments='{"city":'),
+        )])]
+    )
+
+    events = await _events(
+        user_message="Find restaurants",
+        conversation_history=[],
+        bearer_token="test-token",
+        llm_client=llm,
+        mcp_client=FakeMCP(),
+    )
+
+    assert [event["type"] for event in events] == ["error", "done"]
+    assert "Invalid arguments for search_restaurants" in events[0]["error"]
+    assert len(llm.requests) == 1
 
 
 @pytest.mark.anyio

@@ -466,10 +466,20 @@ def create_mcp_server() -> MCPServer:
                 if filters.avoid_allergens is not None:
                     profile = user.profile
                     if profile is not None:
-                        mutation_user = copy.copy(user)
-                        mutation_profile = copy.copy(profile)
-                        mutation_profile.allergens = list(profile.allergens or []) + requested_allergens
-                        mutation_user.profile = mutation_profile
+                        # Do not shallow-copy persistent SQLAlchemy instances.
+                        # Assigning the copied profile through the copied user
+                        # fires back-population and can disassociate the real
+                        # profile, scheduling profiles.user_id = NULL.
+                        mutation_user = SimpleNamespace(
+                            id=user.id,
+                            profile=SimpleNamespace(
+                                diet=profile.diet,
+                                allergens=list(profile.allergens or []) + requested_allergens,
+                                lat=profile.lat,
+                                lng=profile.lng,
+                                budget=profile.budget,
+                            ),
+                        )
 
                 result = service_change_item(
                     session,
