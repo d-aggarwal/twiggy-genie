@@ -34,6 +34,8 @@ def confirmation_gate(
     latest_user_message: str,
     saved_preview: Any,
     requested_confirmation_id: Any,
+    *,
+    structured_action: bool = False,
 ) -> GateDecision:
     """Check the user approval and the exact previously displayed confirmation.
 
@@ -42,7 +44,7 @@ def confirmation_gate(
     valid saved preview.
     """
 
-    if not is_plain_yes(latest_user_message):
+    if not structured_action and not is_plain_yes(latest_user_message):
         return GateDecision(False, "A plain yes or haan is required to confirm the order.")
     if not isinstance(saved_preview, dict):
         return GateDecision(False, "No order preview was shown in an earlier turn.")

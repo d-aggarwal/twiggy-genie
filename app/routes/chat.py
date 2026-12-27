@@ -6,11 +6,11 @@ import json
 import re
 import uuid
 from collections.abc import AsyncIterator
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -24,9 +24,21 @@ from app.security import current_token, current_user
 router = APIRouter(prefix="/api", tags=["chat"])
 
 
+class ChatAction(BaseModel):
+    type: Literal["confirm_order"]
+    confirmation_id: str = Field(min_length=1, max_length=255)
+
+
 class ChatRequest(BaseModel):
-    message: str = Field(min_length=1, max_length=20_000)
+    message: str | None = Field(default=None, min_length=1, max_length=20_000)
     conversation_id: str | None = None
+    action: ChatAction | None = None
+
+    @model_validator(mode="after")
+    def require_one_input(self) -> "ChatRequest":
+        if (self.message is None) == (self.action is None):
+            raise ValueError("Provide either message or action.")
+        return self
 
 
 def _conversation_id(value: str | None) -> uuid.UUID | None:
@@ -95,13 +107,16 @@ async def _event_stream(
                 yield _sse({"type": "done"})
                 return
             async for event in run_agent(
-                request.message,
+                request.message or "[confirm_order action]",
                 [],
                 raw_token,
                 mcp_endpoint=mcp_endpoint,
                 conversation_id=conversation_id,
                 session=session,
                 user=user,
+                structured_confirmation_id=(
+                    request.action.confirmation_id if request.action is not None else None
+                ),
             ):
                 yield _sse(event)
     except Exception as exc:

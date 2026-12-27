@@ -339,6 +339,7 @@ async def run_agent(
     session: Session | None = None,
     user: User | None = None,
     max_history_turns: int = MAX_HISTORY_TURNS,
+    structured_confirmation_id: str | None = None,
 ) -> AsyncIterator[dict[str, Any]]:
     """Yield agent events while reasoning through MCP tools."""
 
@@ -407,9 +408,22 @@ async def run_agent(
         executions = 0
 
         while True:
-            response = await _completion(llm, messages, tools, model)
-            message = response.choices[0].message
-            calls = _tool_calls(message)
+            structured_confirmation = structured_confirmation_id is not None
+            if structured_confirmation:
+                calls = [{
+                    "id": f"structured-confirmation-{uuid.uuid4()}",
+                    "type": "function",
+                    "function": {
+                        "name": "place_order",
+                        "arguments": json.dumps({"confirmation_id": structured_confirmation_id}),
+                    },
+                }]
+                message = {"content": None, "tool_calls": calls}
+                structured_confirmation_id = None
+            else:
+                response = await _completion(llm, messages, tools, model)
+                message = response.choices[0].message
+                calls = _tool_calls(message)
             text = _value(message, "content")
             if text:
                 if not calls and conversation_state is not None:
@@ -465,6 +479,7 @@ async def run_agent(
                         user_message,
                         saved_preview,
                         arguments.get("confirmation_id"),
+                        structured_action=structured_confirmation,
                     )
                     if not decision.allowed:
                         blocked = MCPToolResult(
@@ -531,6 +546,18 @@ async def run_agent(
                 cart = _cart_payload(name, result)
                 if cart is not None:
                     yield {"type": "cart", "cart": cart}
+                if (
+                    name == "place_order"
+                    and isinstance(result.structured_content, Mapping)
+                    and result.structured_content.get("status") == "placed"
+                    and "view_cart" in {tool["function"]["name"] for tool in tools}
+                ):
+                    try:
+                        current_cart = await client.call_tool("view_cart", {})
+                    except MCPClientError:
+                        current_cart = None
+                    if current_cart is not None and isinstance(current_cart.structured_content, Mapping):
+                        yield {"type": "cart", "cart": current_cart.structured_content}
                 messages.append(
                     {
                         "role": "tool",
