@@ -12,7 +12,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from app.agent.loop import run_agent
+from app.agent.loop import _completion, run_agent
 from app.agent.mcp_client import MCPClientError, MCPToolResult
 
 
@@ -72,6 +72,26 @@ class FakeMCP:
 
 async def _events(**kwargs: Any) -> list[dict[str, Any]]:
     return [event async for event in run_agent(**kwargs)]
+
+
+@pytest.mark.anyio
+async def test_gpt_oss_request_uses_supported_completion_parameters() -> None:
+    """Do not send reasoning_format unsupported by the installed client."""
+    class CompletionClient:
+        def __init__(self) -> None:
+            self.request: dict[str, Any] | None = None
+            self.chat = SimpleNamespace(completions=SimpleNamespace(create=self.create))
+
+        async def create(self, **request: Any) -> Any:
+            self.request = request
+            return _response(content="done")
+
+    client = CompletionClient()
+    await _completion(client, [{"role": "user", "content": "Find lunch"}], [], "openai/gpt-oss-20b")
+
+    assert client.request is not None
+    assert "reasoning_format" not in client.request
+    assert "reasoning_effort" not in client.request
 
 
 @pytest.mark.anyio
@@ -274,6 +294,43 @@ async def test_unknown_tool_call_is_rejected() -> None:
     assert events[-2]["type"] == "error"
     assert "Unknown MCP tool" in events[-2]["error"]
     assert mcp.calls == []
+
+
+@pytest.mark.anyio
+async def test_provider_channel_metadata_in_tool_name_is_rejected_before_mcp_call() -> None:
+    """A leaked provider channel marker must not become an executable tool name."""
+
+    llm = FakeLLM(
+        [
+            _response(calls=[_call("search_restaurants", {"city": "Bengaluru"})]),
+            _response(
+                calls=[
+                    _call(
+                        "ask<|channel|>commentary",
+                        {"question": "Which option do you prefer?"},
+                        "malformed-channel-call",
+                    )
+                ]
+            ),
+        ]
+    )
+    mcp = FakeMCP({"search_restaurants": MCPToolResult('{"restaurants": []}')})
+
+    events = await _events(
+        user_message="Find a light Jain lunch",
+        conversation_history=[],
+        bearer_token="test-token",
+        llm_client=llm,
+        mcp_client=mcp,
+    )
+
+    assert [name for name, _ in mcp.calls] == ["search_restaurants"]
+    assert events[-2] == {
+        "type": "error",
+        "error": "Unknown MCP tool: ask<|channel|>commentary",
+    }
+    assert events[-1] == {"type": "done"}
+    assert len(llm.requests) == 2
 
 
 @pytest.mark.anyio

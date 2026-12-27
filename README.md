@@ -1,126 +1,217 @@
 # Twiggy Genie
 
-Twiggy Genie is an AI-powered food ordering assistant. Users can place orders
-through the Genie web app or through compatible external AI clients using the
-Model Context Protocol (MCP).
+Twiggy Genie is a food-ordering assistant with a React web UI, a FastAPI
+backend, an authenticated Streamable HTTP MCP server, and a PostgreSQL-backed
+restaurant, cart, order, and conversation model.
 
 ## Live deployment
 
-- Backend: [https://twiggy-genie-kq98.onrender.com](https://twiggy-genie-kq98.onrender.com)
+- Website and backend: [https://twiggy-genie-kq98.onrender.com](https://twiggy-genie-kq98.onrender.com)
 - Health check: [https://twiggy-genie-kq98.onrender.com/api/health](https://twiggy-genie-kq98.onrender.com/api/health)
 - MCP endpoint: [https://twiggy-genie-kq98.onrender.com/mcp](https://twiggy-genie-kq98.onrender.com/mcp)
+- Source repository: [github.com/d-aggarwal/twiggy-genie](https://github.com/d-aggarwal/twiggy-genie)
 
-The MCP endpoint requires a valid Twiggy bearer token. The health endpoint
-reports process health and does not require an external service call.
+The website and backend are served by the same FastAPI deployment. The MCP
+endpoint requires a valid Twiggy bearer token.
 
-## Architecture
+## Features and stack
 
-- **FastAPI backend:** REST routes and the application lifecycle are defined in
-  `app/main.py`.
-- **PostgreSQL database:** The application uses PostgreSQL through SQLAlchemy
-  and `psycopg`; the deployed database is hosted on Neon.
-- **MCP server:** The authenticated MCP server is exposed at `/mcp` using
-  Streamable HTTP.
-- **Genie frontend and agent:** The Genie frontend and agent are clients of
-  this backend and MCP endpoint. Their source is not included in this
-  repository; this repository contains the backend, dataset, scripts, and
-  tests.
+- Signup, login, logout, profile editing, diet/allergen/city/budget preferences,
+  and one-time display of a newly issued MCP-compatible token.
+- Chat UI with SSE streaming, readable tool traces, cart panel, order preview,
+  structured confirmation, and live order tracking.
+- Authenticated MCP tools for restaurant discovery, menus, cart changes, order
+  preview/placement, tracking, and cancellation.
+- FastAPI, SQLAlchemy 2, PostgreSQL, `psycopg`, Pydantic, Argon2, and the MCP
+  Python SDK.
+- React and Vite frontend, served from `web/dist` by FastAPI in production.
+- OpenAI-compatible LLM client configuration.
 
-### MCP tools
+## Architecture overview
 
-The server exposes these eight authenticated tools:
+The browser calls relative `/api/...` routes and uses the `twiggy_session`
+HttpOnly cookie for normal authentication. The chat route streams agent events
+as SSE. The agent connects to the authenticated MCP endpoint, discovers the
+available tools, and persists conversation messages. See
+[ARCHITECTURE.md](./ARCHITECTURE.md) for the component and data-flow diagrams.
 
-| Tool | Purpose |
-| --- | --- |
-| `search_restaurants` | Find restaurants and safe matching dishes for the authenticated user's dietary, allergen, city, and budget profile. |
-| `get_menu` | Return the safe menu for a selected restaurant. |
-| `add_to_cart` | Add or set a safe dish in the user's cart while enforcing dietary, allergen, availability, restaurant-hours, and single-restaurant safeguards. |
-| `view_cart` | View the authenticated user's current cart. |
-| `preview_order` | Revalidate and freeze the cart, calculate the total and ETA, and create a confirmation without placing the order. |
-| `place_order` | Place the order after explicit agreement to the preview. It requires the valid `confirmation_id` returned by `preview_order`. |
-| `track_order` | Return the latest or specified order's simulated status, history, remaining time, and cancellation availability. |
-| `cancel_order` | Cancel an eligible order before preparation begins and record the cancellation event. |
-
-`place_order` must not be called with an arbitrary identifier: it requires the
-valid confirmation ID produced by `preview_order` for the current cart.
-
-## Setup
-
-### Python environment
-
-The repository pins Python 3.13.2 in `.python-version`. Create and activate a
-virtual environment with Python 3.13.2:
+## Local setup from a fresh clone
 
 ```powershell
+git clone https://github.com/d-aggarwal/twiggy-genie.git
+Set-Location twiggy-genie
+
 py -3.13 -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python --version
-```
-
-The version check should report Python 3.13.2. On systems where the Python
-launcher is unavailable, use the installed Python 3.13.2 executable directly.
-
-### Install dependencies
-
-```powershell
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
+npm --prefix web install
 ```
 
-### Environment variables
+Python 3.13.2 is pinned in [.python-version](./.python-version).
 
-Create a local `.env` file with placeholders replaced by your own values. Do
-not commit `.env` or real credentials.
+## Environment variables
+
+Copy the checked-in template and fill in local/test values:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Required values in [.env.example](./.env.example):
 
 ```dotenv
-DATABASE_URL=postgresql+psycopg://<username>:<password>@<host>:5432/<database>?sslmode=require
-LLM_API_KEY=<your-llm-api-key>
-LLM_BASE_URL=https://<llm-provider>/<api-path>
-LLM_MODEL=<model-name>
+DATABASE_URL=postgresql+psycopg://<user>:<password>@<host>:5432/<database>
+LLM_API_KEY=<provider-key>
+LLM_BASE_URL=https://<provider-api>/v1
+LLM_MODEL=<provider-model>
+MCP_ENDPOINT=
 MCP_ALLOWED_HOSTS=["localhost:*","127.0.0.1:*","[::1]:*"]
 MCP_ALLOWED_ORIGINS=["http://localhost:6274"]
 ```
 
-`DATABASE_URL`, `LLM_API_KEY`, `LLM_BASE_URL`, and `LLM_MODEL` are required by
-the application. `MCP_ALLOWED_HOSTS` and `MCP_ALLOWED_ORIGINS` should be set to
-the production host and frontend origins when deploying.
+Do not commit `.env`, API keys, passwords, or bearer tokens. `MCP_ENDPOINT` is
+optional locally; when unset, the chat route derives the local `/mcp` endpoint.
 
-### Database setup and dataset seeding
+## Database creation and dataset seeding
 
-Create or verify the database tables first, then validate and seed the catalog:
+Create tables and seed the checked-in catalog:
 
 ```powershell
-python scripts/create_tables.py
+python scripts/create_tables.py --database development
 python scripts/seed.py
 ```
 
-The seed script loads `data/restaurants.json` and `data/dishes.json`, validates
-the records, and upserts the restaurant and dish data. These commands are
-manual; they are not run automatically by the application start command.
+The seed script validates and upserts the 120 restaurant and 3,000 dish records
+from [data/restaurants.json](./data/restaurants.json) and
+[data/dishes.json](./data/dishes.json). For a separate test database, set
+`DATABASE_URL` to that database for the command and verify the selected database
+before running it. Schema updates are manual scripts under [scripts/](./scripts/),
+including [migrate_conversation_messages.py](./scripts/migrate_conversation_messages.py).
 
-## Testing
+## Run the backend and frontend
 
-The remote MCP evaluation test can be run from PowerShell with:
+Run FastAPI from the repository root:
 
 ```powershell
-$env:MCP_TEST_BASE_URL = "https://twiggy-genie-kq98.onrender.com"
-pytest tests/test_mcp.py -k eval_user_can_complete_an_mcp_order_flow_against_localhost -q -s
+\.venv\Scripts\Activate.ps1
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-Recorded result:
+For Vite development, use a second terminal:
+
+```powershell
+npm --prefix web run dev
+```
+
+The Vite configuration proxies `/api` to `http://127.0.0.1:8000`. For a
+production-style local run, build the frontend and start FastAPI; FastAPI serves
+the built SPA from `web/dist` and leaves `/api` and `/mcp` to their own routes:
+
+```powershell
+npm --prefix web run build
+uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+## Signup, login, and profile
+
+Open the website, create an account with an email, password, and delivery
+address, then set city, diet, allergens, and budget on the profile page. Normal
+authentication uses the HttpOnly session cookie. Signup/login also returns a
+new raw token; the UI displays that token once on the profile page with a copy
+button and does not persist it in browser storage.
+
+## Create an evaluation token
+
+The evaluation endpoint creates a fresh eval user and returns a bearer token.
+Use it only against a local/test deployment:
+
+```powershell
+curl.exe -X POST http://127.0.0.1:8000/api/eval/token `
+  -H "Content-Type: application/json" `
+  -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
+```
+
+The response is `{"token":"..."}`. Do not log or commit the returned token.
+
+## External MCP client
+
+Configure an MCP client with the Streamable HTTP URL
+`https://twiggy-genie-kq98.onrender.com/mcp` and an HTTP Authorization header:
 
 ```text
-1 passed, 4 deselected
+Authorization: Bearer <fresh-twiggy-token>
 ```
 
-This test completed an automated order flow against the deployed MCP server:
-eval-token creation, MCP initialization, tool discovery, restaurant search,
-cart update, order preview, order placement, and order tracking.
+Create a fresh token with the endpoint above, using the deployed URL only when
+you intentionally target the deployment. MCP authentication accepts bearer
+tokens; the web session cookie is not a replacement for the MCP bearer header.
+External Codex MCP client connectivity has not been verified in this repository.
+
+## MCP tools
+
+| Tool | Purpose |
+| --- | --- |
+| `search_restaurants` | Discover restaurants and safe matching dishes using the user profile and search filters. |
+| `get_menu` | Return a selected restaurant's safe menu. |
+| `add_to_cart` | Add or set a safe dish while enforcing dietary, allergen, availability, hours, and single-restaurant rules. |
+| `view_cart` | View the authenticated user's current cart. |
+| `preview_order` | Revalidate and freeze the cart, calculate total/ETA, and create a confirmation without placing an order. |
+| `place_order` | Place an order only with a valid `confirmation_id` and explicit approval; totals above ₹2,000 can require a second confirmation. |
+| `track_order` | Return simulated order status, history, remaining time, and cancellation availability. |
+| `cancel_order` | Cancel an eligible owned order before preparation and record the cancellation event. |
+
+## Tests and evaluations
+
+Backend tests:
+
+```powershell
+\.venv\Scripts\Activate.ps1
+pytest -q
+```
+
+Frontend tests and production build:
+
+```powershell
+npm --prefix web test
+npm --prefix web run build
+```
+
+The evaluation runner reads the original 40-intent dataset and independently
+grades persisted database state:
+
+```powershell
+python evals/run_evals.py --count 3 --base-url http://127.0.0.1:8000 `
+  --database-url $env:TEST_DATABASE_URL --output-dir evals/results
+```
+
+The runner requires a local/test API and database unless `--allow-remote` is
+explicitly supplied. It records per-intent failures, tool calls, latency, token
+usage when emitted, and cost only when pricing is configured through
+`EVAL_PROMPT_PRICE_PER_1M` and `EVAL_COMPLETION_PRICE_PER_1M`.
+
+### Recorded evaluation status
+
+- The original 40-intent baseline is preserved in
+  [evals/results/baseline.json](./evals/results/baseline.json) and
+  [evals/results/baseline.md](./evals/results/baseline.md). It contains 40
+  failed records because the test database was missing `messages.turn_id` and
+  related T23 message columns during independent grading. These are
+  infrastructure failures, not successful task results.
+- The smaller recorded evaluation is in [evals/results.json](./evals/results.json)
+  and [evals/results.md](./evals/results.md): 3 intents, 2 passed, 1 failed,
+  for a 66.7% task success rate. It reports 0 constraint violations, an
+  average of 1.67 tool calls, and unavailable token/cost metrics.
+- A corrected 40-intent result was not completed after the schema migration;
+  the attempted rerun encountered Groq HTTP 429 rate limits and was
+  interrupted. No `baseline_valid.json` or `baseline_valid.md` is claimed here.
 
 ## Known limitations
 
-- This repository does not contain the Genie frontend or agent source, so an
-  external client configuration cannot be reproduced from this repository.
-- An external Codex MCP client connection has not been verified here.
-- Order status progression is simulated by the backend order simulator rather
-  than connected to a real delivery provider.
+- Order progression is a backend simulator, not a live delivery-provider
+  integration.
+- LLM availability, quotas, and rate limits affect evaluation runs.
+- Evaluation grading requires a schema-compatible PostgreSQL test database and
+  seeded catalog data.
+- External Codex MCP client connectivity remains unverified.
+- No real screenshots are checked into this repository.

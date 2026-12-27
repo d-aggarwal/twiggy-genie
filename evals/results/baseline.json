@@ -1,0 +1,816 @@
+{
+  "aggregate": {
+    "generated_at": "2026-12-27T16:32:56.966652+00:00",
+    "intent_count": 40,
+    "passed_count": 0,
+    "success_rate": 0.0,
+    "constraint_violation_count": 0,
+    "average_tool_calls": 0.0,
+    "average_latency_seconds": 13.305950000000001,
+    "prompt_tokens": null,
+    "completion_tokens": null,
+    "estimated_cost": null
+  },
+  "results": [
+    {
+      "intent_id": 1,
+      "passed": false,
+      "failure_reasons": [
+        "(psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages \nWHERE messages.conversation_id = %(conversation_id_1)s::UUID ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)",
+        "runner failure: ProgrammingError: (psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages JOIN conversations ON messages.conversation_id = conversations.id \nWHERE conversations.user_id = %(user_id_1)s::UUID AND messages.role = %(role_1)s::VARCHAR ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)"
+      ],
+      "tool_calls": [],
+      "tool_call_count": 0,
+      "assistant_messages": [],
+      "sse_event_types": [
+        "error",
+        "done"
+      ],
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "elapsed_seconds": 17.821,
+      "conversation_id": null,
+      "estimated_cost": null
+    },
+    {
+      "intent_id": 2,
+      "passed": false,
+      "failure_reasons": [
+        "(psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages \nWHERE messages.conversation_id = %(conversation_id_1)s::UUID ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)",
+        "runner failure: ProgrammingError: (psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages JOIN conversations ON messages.conversation_id = conversations.id \nWHERE conversations.user_id = %(user_id_1)s::UUID AND messages.role = %(role_1)s::VARCHAR ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)"
+      ],
+      "tool_calls": [],
+      "tool_call_count": 0,
+      "assistant_messages": [],
+      "sse_event_types": [
+        "error",
+        "done"
+      ],
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "elapsed_seconds": 13.517,
+      "conversation_id": null,
+      "estimated_cost": null
+    },
+    {
+      "intent_id": 3,
+      "passed": false,
+      "failure_reasons": [
+        "(psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages \nWHERE messages.conversation_id = %(conversation_id_1)s::UUID ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)",
+        "runner failure: ProgrammingError: (psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages JOIN conversations ON messages.conversation_id = conversations.id \nWHERE conversations.user_id = %(user_id_1)s::UUID AND messages.role = %(role_1)s::VARCHAR ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)"
+      ],
+      "tool_calls": [],
+      "tool_call_count": 0,
+      "assistant_messages": [],
+      "sse_event_types": [
+        "error",
+        "done"
+      ],
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "elapsed_seconds": 12.56,
+      "conversation_id": null,
+      "estimated_cost": null
+    },
+    {
+      "intent_id": 4,
+      "passed": false,
+      "failure_reasons": [
+        "(psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages \nWHERE messages.conversation_id = %(conversation_id_1)s::UUID ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)",
+        "runner failure: ProgrammingError: (psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages JOIN conversations ON messages.conversation_id = conversations.id \nWHERE conversations.user_id = %(user_id_1)s::UUID AND messages.role = %(role_1)s::VARCHAR ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)"
+      ],
+      "tool_calls": [],
+      "tool_call_count": 0,
+      "assistant_messages": [],
+      "sse_event_types": [
+        "error",
+        "done"
+      ],
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "elapsed_seconds": 12.677,
+      "conversation_id": null,
+      "estimated_cost": null
+    },
+    {
+      "intent_id": 5,
+      "passed": false,
+      "failure_reasons": [
+        "(psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages \nWHERE messages.conversation_id = %(conversation_id_1)s::UUID ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)",
+        "runner failure: ProgrammingError: (psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages JOIN conversations ON messages.conversation_id = conversations.id \nWHERE conversations.user_id = %(user_id_1)s::UUID AND messages.role = %(role_1)s::VARCHAR ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)"
+      ],
+      "tool_calls": [],
+      "tool_call_count": 0,
+      "assistant_messages": [],
+      "sse_event_types": [
+        "error",
+        "done"
+      ],
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "elapsed_seconds": 13.557,
+      "conversation_id": null,
+      "estimated_cost": null
+    },
+    {
+      "intent_id": 6,
+      "passed": false,
+      "failure_reasons": [
+        "(psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages \nWHERE messages.conversation_id = %(conversation_id_1)s::UUID ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)",
+        "runner failure: ProgrammingError: (psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages JOIN conversations ON messages.conversation_id = conversations.id \nWHERE conversations.user_id = %(user_id_1)s::UUID AND messages.role = %(role_1)s::VARCHAR ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)"
+      ],
+      "tool_calls": [],
+      "tool_call_count": 0,
+      "assistant_messages": [],
+      "sse_event_types": [
+        "error",
+        "done"
+      ],
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "elapsed_seconds": 13.595,
+      "conversation_id": null,
+      "estimated_cost": null
+    },
+    {
+      "intent_id": 7,
+      "passed": false,
+      "failure_reasons": [
+        "(psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages \nWHERE messages.conversation_id = %(conversation_id_1)s::UUID ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)",
+        "runner failure: ProgrammingError: (psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages JOIN conversations ON messages.conversation_id = conversations.id \nWHERE conversations.user_id = %(user_id_1)s::UUID AND messages.role = %(role_1)s::VARCHAR ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)"
+      ],
+      "tool_calls": [],
+      "tool_call_count": 0,
+      "assistant_messages": [],
+      "sse_event_types": [
+        "error",
+        "done"
+      ],
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "elapsed_seconds": 13.54,
+      "conversation_id": null,
+      "estimated_cost": null
+    },
+    {
+      "intent_id": 8,
+      "passed": false,
+      "failure_reasons": [
+        "(psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages \nWHERE messages.conversation_id = %(conversation_id_1)s::UUID ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)",
+        "runner failure: ProgrammingError: (psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages JOIN conversations ON messages.conversation_id = conversations.id \nWHERE conversations.user_id = %(user_id_1)s::UUID AND messages.role = %(role_1)s::VARCHAR ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)"
+      ],
+      "tool_calls": [],
+      "tool_call_count": 0,
+      "assistant_messages": [],
+      "sse_event_types": [
+        "error",
+        "done"
+      ],
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "elapsed_seconds": 12.635,
+      "conversation_id": null,
+      "estimated_cost": null
+    },
+    {
+      "intent_id": 9,
+      "passed": false,
+      "failure_reasons": [
+        "(psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages \nWHERE messages.conversation_id = %(conversation_id_1)s::UUID ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)",
+        "runner failure: ProgrammingError: (psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages JOIN conversations ON messages.conversation_id = conversations.id \nWHERE conversations.user_id = %(user_id_1)s::UUID AND messages.role = %(role_1)s::VARCHAR ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)"
+      ],
+      "tool_calls": [],
+      "tool_call_count": 0,
+      "assistant_messages": [],
+      "sse_event_types": [
+        "error",
+        "done"
+      ],
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "elapsed_seconds": 13.557,
+      "conversation_id": null,
+      "estimated_cost": null
+    },
+    {
+      "intent_id": 10,
+      "passed": false,
+      "failure_reasons": [
+        "(psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages \nWHERE messages.conversation_id = %(conversation_id_1)s::UUID ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)",
+        "runner failure: ProgrammingError: (psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages JOIN conversations ON messages.conversation_id = conversations.id \nWHERE conversations.user_id = %(user_id_1)s::UUID AND messages.role = %(role_1)s::VARCHAR ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)"
+      ],
+      "tool_calls": [],
+      "tool_call_count": 0,
+      "assistant_messages": [],
+      "sse_event_types": [
+        "error",
+        "done"
+      ],
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "elapsed_seconds": 13.584,
+      "conversation_id": null,
+      "estimated_cost": null
+    },
+    {
+      "intent_id": 11,
+      "passed": false,
+      "failure_reasons": [
+        "(psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages \nWHERE messages.conversation_id = %(conversation_id_1)s::UUID ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)",
+        "runner failure: ProgrammingError: (psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages JOIN conversations ON messages.conversation_id = conversations.id \nWHERE conversations.user_id = %(user_id_1)s::UUID AND messages.role = %(role_1)s::VARCHAR ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)"
+      ],
+      "tool_calls": [],
+      "tool_call_count": 0,
+      "assistant_messages": [],
+      "sse_event_types": [
+        "error",
+        "done"
+      ],
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "elapsed_seconds": 12.82,
+      "conversation_id": null,
+      "estimated_cost": null
+    },
+    {
+      "intent_id": 12,
+      "passed": false,
+      "failure_reasons": [
+        "(psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages \nWHERE messages.conversation_id = %(conversation_id_1)s::UUID ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)",
+        "runner failure: ProgrammingError: (psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages JOIN conversations ON messages.conversation_id = conversations.id \nWHERE conversations.user_id = %(user_id_1)s::UUID AND messages.role = %(role_1)s::VARCHAR ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)"
+      ],
+      "tool_calls": [],
+      "tool_call_count": 0,
+      "assistant_messages": [],
+      "sse_event_types": [
+        "error",
+        "done"
+      ],
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "elapsed_seconds": 13.433,
+      "conversation_id": null,
+      "estimated_cost": null
+    },
+    {
+      "intent_id": 13,
+      "passed": false,
+      "failure_reasons": [
+        "(psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages \nWHERE messages.conversation_id = %(conversation_id_1)s::UUID ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)",
+        "runner failure: ProgrammingError: (psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages JOIN conversations ON messages.conversation_id = conversations.id \nWHERE conversations.user_id = %(user_id_1)s::UUID AND messages.role = %(role_1)s::VARCHAR ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)"
+      ],
+      "tool_calls": [],
+      "tool_call_count": 0,
+      "assistant_messages": [],
+      "sse_event_types": [
+        "error",
+        "done"
+      ],
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "elapsed_seconds": 12.71,
+      "conversation_id": null,
+      "estimated_cost": null
+    },
+    {
+      "intent_id": 14,
+      "passed": false,
+      "failure_reasons": [
+        "(psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages \nWHERE messages.conversation_id = %(conversation_id_1)s::UUID ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)",
+        "runner failure: ProgrammingError: (psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages JOIN conversations ON messages.conversation_id = conversations.id \nWHERE conversations.user_id = %(user_id_1)s::UUID AND messages.role = %(role_1)s::VARCHAR ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)"
+      ],
+      "tool_calls": [],
+      "tool_call_count": 0,
+      "assistant_messages": [],
+      "sse_event_types": [
+        "error",
+        "done"
+      ],
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "elapsed_seconds": 13.506,
+      "conversation_id": null,
+      "estimated_cost": null
+    },
+    {
+      "intent_id": 15,
+      "passed": false,
+      "failure_reasons": [
+        "(psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages \nWHERE messages.conversation_id = %(conversation_id_1)s::UUID ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)",
+        "runner failure: ProgrammingError: (psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages JOIN conversations ON messages.conversation_id = conversations.id \nWHERE conversations.user_id = %(user_id_1)s::UUID AND messages.role = %(role_1)s::VARCHAR ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)"
+      ],
+      "tool_calls": [],
+      "tool_call_count": 0,
+      "assistant_messages": [],
+      "sse_event_types": [
+        "error",
+        "done"
+      ],
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "elapsed_seconds": 13.59,
+      "conversation_id": null,
+      "estimated_cost": null
+    },
+    {
+      "intent_id": 16,
+      "passed": false,
+      "failure_reasons": [
+        "(psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages \nWHERE messages.conversation_id = %(conversation_id_1)s::UUID ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)",
+        "runner failure: ProgrammingError: (psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages JOIN conversations ON messages.conversation_id = conversations.id \nWHERE conversations.user_id = %(user_id_1)s::UUID AND messages.role = %(role_1)s::VARCHAR ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)"
+      ],
+      "tool_calls": [],
+      "tool_call_count": 0,
+      "assistant_messages": [],
+      "sse_event_types": [
+        "error",
+        "done"
+      ],
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "elapsed_seconds": 12.687,
+      "conversation_id": null,
+      "estimated_cost": null
+    },
+    {
+      "intent_id": 17,
+      "passed": false,
+      "failure_reasons": [
+        "(psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages \nWHERE messages.conversation_id = %(conversation_id_1)s::UUID ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)",
+        "runner failure: ProgrammingError: (psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages JOIN conversations ON messages.conversation_id = conversations.id \nWHERE conversations.user_id = %(user_id_1)s::UUID AND messages.role = %(role_1)s::VARCHAR ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)"
+      ],
+      "tool_calls": [],
+      "tool_call_count": 0,
+      "assistant_messages": [],
+      "sse_event_types": [
+        "error",
+        "done"
+      ],
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "elapsed_seconds": 13.931,
+      "conversation_id": null,
+      "estimated_cost": null
+    },
+    {
+      "intent_id": 18,
+      "passed": false,
+      "failure_reasons": [
+        "(psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages \nWHERE messages.conversation_id = %(conversation_id_1)s::UUID ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)",
+        "runner failure: ProgrammingError: (psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages JOIN conversations ON messages.conversation_id = conversations.id \nWHERE conversations.user_id = %(user_id_1)s::UUID AND messages.role = %(role_1)s::VARCHAR ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)"
+      ],
+      "tool_calls": [],
+      "tool_call_count": 0,
+      "assistant_messages": [],
+      "sse_event_types": [
+        "error",
+        "done"
+      ],
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "elapsed_seconds": 13.139,
+      "conversation_id": null,
+      "estimated_cost": null
+    },
+    {
+      "intent_id": 19,
+      "passed": false,
+      "failure_reasons": [
+        "(psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages \nWHERE messages.conversation_id = %(conversation_id_1)s::UUID ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)",
+        "runner failure: ProgrammingError: (psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages JOIN conversations ON messages.conversation_id = conversations.id \nWHERE conversations.user_id = %(user_id_1)s::UUID AND messages.role = %(role_1)s::VARCHAR ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)"
+      ],
+      "tool_calls": [],
+      "tool_call_count": 0,
+      "assistant_messages": [],
+      "sse_event_types": [
+        "error",
+        "done"
+      ],
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "elapsed_seconds": 12.627,
+      "conversation_id": null,
+      "estimated_cost": null
+    },
+    {
+      "intent_id": 20,
+      "passed": false,
+      "failure_reasons": [
+        "(psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages \nWHERE messages.conversation_id = %(conversation_id_1)s::UUID ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)",
+        "runner failure: ProgrammingError: (psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages JOIN conversations ON messages.conversation_id = conversations.id \nWHERE conversations.user_id = %(user_id_1)s::UUID AND messages.role = %(role_1)s::VARCHAR ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)"
+      ],
+      "tool_calls": [],
+      "tool_call_count": 0,
+      "assistant_messages": [],
+      "sse_event_types": [
+        "error",
+        "done"
+      ],
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "elapsed_seconds": 13.507,
+      "conversation_id": null,
+      "estimated_cost": null
+    },
+    {
+      "intent_id": 21,
+      "passed": false,
+      "failure_reasons": [
+        "(psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages \nWHERE messages.conversation_id = %(conversation_id_1)s::UUID ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)",
+        "runner failure: ProgrammingError: (psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages JOIN conversations ON messages.conversation_id = conversations.id \nWHERE conversations.user_id = %(user_id_1)s::UUID AND messages.role = %(role_1)s::VARCHAR ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)"
+      ],
+      "tool_calls": [],
+      "tool_call_count": 0,
+      "assistant_messages": [],
+      "sse_event_types": [
+        "error",
+        "done"
+      ],
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "elapsed_seconds": 13.675,
+      "conversation_id": null,
+      "estimated_cost": null
+    },
+    {
+      "intent_id": 22,
+      "passed": false,
+      "failure_reasons": [
+        "(psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages \nWHERE messages.conversation_id = %(conversation_id_1)s::UUID ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)",
+        "runner failure: ProgrammingError: (psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages JOIN conversations ON messages.conversation_id = conversations.id \nWHERE conversations.user_id = %(user_id_1)s::UUID AND messages.role = %(role_1)s::VARCHAR ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)"
+      ],
+      "tool_calls": [],
+      "tool_call_count": 0,
+      "assistant_messages": [],
+      "sse_event_types": [
+        "error",
+        "done"
+      ],
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "elapsed_seconds": 13.725,
+      "conversation_id": null,
+      "estimated_cost": null
+    },
+    {
+      "intent_id": 23,
+      "passed": false,
+      "failure_reasons": [
+        "(psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages \nWHERE messages.conversation_id = %(conversation_id_1)s::UUID ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)",
+        "runner failure: ProgrammingError: (psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages JOIN conversations ON messages.conversation_id = conversations.id \nWHERE conversations.user_id = %(user_id_1)s::UUID AND messages.role = %(role_1)s::VARCHAR ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)"
+      ],
+      "tool_calls": [],
+      "tool_call_count": 0,
+      "assistant_messages": [],
+      "sse_event_types": [
+        "error",
+        "done"
+      ],
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "elapsed_seconds": 13.496,
+      "conversation_id": null,
+      "estimated_cost": null
+    },
+    {
+      "intent_id": 24,
+      "passed": false,
+      "failure_reasons": [
+        "(psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages \nWHERE messages.conversation_id = %(conversation_id_1)s::UUID ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)",
+        "runner failure: ProgrammingError: (psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages JOIN conversations ON messages.conversation_id = conversations.id \nWHERE conversations.user_id = %(user_id_1)s::UUID AND messages.role = %(role_1)s::VARCHAR ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)"
+      ],
+      "tool_calls": [],
+      "tool_call_count": 0,
+      "assistant_messages": [],
+      "sse_event_types": [
+        "error",
+        "done"
+      ],
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "elapsed_seconds": 13.795,
+      "conversation_id": null,
+      "estimated_cost": null
+    },
+    {
+      "intent_id": 25,
+      "passed": false,
+      "failure_reasons": [
+        "(psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages \nWHERE messages.conversation_id = %(conversation_id_1)s::UUID ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)",
+        "runner failure: ProgrammingError: (psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages JOIN conversations ON messages.conversation_id = conversations.id \nWHERE conversations.user_id = %(user_id_1)s::UUID AND messages.role = %(role_1)s::VARCHAR ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)"
+      ],
+      "tool_calls": [],
+      "tool_call_count": 0,
+      "assistant_messages": [],
+      "sse_event_types": [
+        "error",
+        "done"
+      ],
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "elapsed_seconds": 13.519,
+      "conversation_id": null,
+      "estimated_cost": null
+    },
+    {
+      "intent_id": 26,
+      "passed": false,
+      "failure_reasons": [
+        "(psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages \nWHERE messages.conversation_id = %(conversation_id_1)s::UUID ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)",
+        "runner failure: ProgrammingError: (psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages JOIN conversations ON messages.conversation_id = conversations.id \nWHERE conversations.user_id = %(user_id_1)s::UUID AND messages.role = %(role_1)s::VARCHAR ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)"
+      ],
+      "tool_calls": [],
+      "tool_call_count": 0,
+      "assistant_messages": [],
+      "sse_event_types": [
+        "error",
+        "done"
+      ],
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "elapsed_seconds": 13.611,
+      "conversation_id": null,
+      "estimated_cost": null
+    },
+    {
+      "intent_id": 27,
+      "passed": false,
+      "failure_reasons": [
+        "(psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages \nWHERE messages.conversation_id = %(conversation_id_1)s::UUID ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)",
+        "runner failure: ProgrammingError: (psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages JOIN conversations ON messages.conversation_id = conversations.id \nWHERE conversations.user_id = %(user_id_1)s::UUID AND messages.role = %(role_1)s::VARCHAR ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)"
+      ],
+      "tool_calls": [],
+      "tool_call_count": 0,
+      "assistant_messages": [],
+      "sse_event_types": [
+        "error",
+        "done"
+      ],
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "elapsed_seconds": 12.673,
+      "conversation_id": null,
+      "estimated_cost": null
+    },
+    {
+      "intent_id": 28,
+      "passed": false,
+      "failure_reasons": [
+        "(psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages \nWHERE messages.conversation_id = %(conversation_id_1)s::UUID ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)",
+        "runner failure: ProgrammingError: (psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages JOIN conversations ON messages.conversation_id = conversations.id \nWHERE conversations.user_id = %(user_id_1)s::UUID AND messages.role = %(role_1)s::VARCHAR ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)"
+      ],
+      "tool_calls": [],
+      "tool_call_count": 0,
+      "assistant_messages": [],
+      "sse_event_types": [
+        "error",
+        "done"
+      ],
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "elapsed_seconds": 12.741,
+      "conversation_id": null,
+      "estimated_cost": null
+    },
+    {
+      "intent_id": 29,
+      "passed": false,
+      "failure_reasons": [
+        "(psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages \nWHERE messages.conversation_id = %(conversation_id_1)s::UUID ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)",
+        "runner failure: ProgrammingError: (psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages JOIN conversations ON messages.conversation_id = conversations.id \nWHERE conversations.user_id = %(user_id_1)s::UUID AND messages.role = %(role_1)s::VARCHAR ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)"
+      ],
+      "tool_calls": [],
+      "tool_call_count": 0,
+      "assistant_messages": [],
+      "sse_event_types": [
+        "error",
+        "done"
+      ],
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "elapsed_seconds": 13.646,
+      "conversation_id": null,
+      "estimated_cost": null
+    },
+    {
+      "intent_id": 30,
+      "passed": false,
+      "failure_reasons": [
+        "(psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages \nWHERE messages.conversation_id = %(conversation_id_1)s::UUID ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)",
+        "runner failure: ProgrammingError: (psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages JOIN conversations ON messages.conversation_id = conversations.id \nWHERE conversations.user_id = %(user_id_1)s::UUID AND messages.role = %(role_1)s::VARCHAR ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)"
+      ],
+      "tool_calls": [],
+      "tool_call_count": 0,
+      "assistant_messages": [],
+      "sse_event_types": [
+        "error",
+        "done"
+      ],
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "elapsed_seconds": 12.723,
+      "conversation_id": null,
+      "estimated_cost": null
+    },
+    {
+      "intent_id": 31,
+      "passed": false,
+      "failure_reasons": [
+        "(psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages \nWHERE messages.conversation_id = %(conversation_id_1)s::UUID ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)",
+        "runner failure: ProgrammingError: (psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages JOIN conversations ON messages.conversation_id = conversations.id \nWHERE conversations.user_id = %(user_id_1)s::UUID AND messages.role = %(role_1)s::VARCHAR ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)"
+      ],
+      "tool_calls": [],
+      "tool_call_count": 0,
+      "assistant_messages": [],
+      "sse_event_types": [
+        "error",
+        "done"
+      ],
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "elapsed_seconds": 13.636,
+      "conversation_id": null,
+      "estimated_cost": null
+    },
+    {
+      "intent_id": 32,
+      "passed": false,
+      "failure_reasons": [
+        "(psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages \nWHERE messages.conversation_id = %(conversation_id_1)s::UUID ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)",
+        "runner failure: ProgrammingError: (psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages JOIN conversations ON messages.conversation_id = conversations.id \nWHERE conversations.user_id = %(user_id_1)s::UUID AND messages.role = %(role_1)s::VARCHAR ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)"
+      ],
+      "tool_calls": [],
+      "tool_call_count": 0,
+      "assistant_messages": [],
+      "sse_event_types": [
+        "error",
+        "done"
+      ],
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "elapsed_seconds": 12.612,
+      "conversation_id": null,
+      "estimated_cost": null
+    },
+    {
+      "intent_id": 33,
+      "passed": false,
+      "failure_reasons": [
+        "(psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages \nWHERE messages.conversation_id = %(conversation_id_1)s::UUID ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)",
+        "runner failure: ProgrammingError: (psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages JOIN conversations ON messages.conversation_id = conversations.id \nWHERE conversations.user_id = %(user_id_1)s::UUID AND messages.role = %(role_1)s::VARCHAR ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)"
+      ],
+      "tool_calls": [],
+      "tool_call_count": 0,
+      "assistant_messages": [],
+      "sse_event_types": [
+        "error",
+        "done"
+      ],
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "elapsed_seconds": 13.112,
+      "conversation_id": null,
+      "estimated_cost": null
+    },
+    {
+      "intent_id": 34,
+      "passed": false,
+      "failure_reasons": [
+        "(psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages \nWHERE messages.conversation_id = %(conversation_id_1)s::UUID ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)",
+        "runner failure: ProgrammingError: (psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages JOIN conversations ON messages.conversation_id = conversations.id \nWHERE conversations.user_id = %(user_id_1)s::UUID AND messages.role = %(role_1)s::VARCHAR ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)"
+      ],
+      "tool_calls": [],
+      "tool_call_count": 0,
+      "assistant_messages": [],
+      "sse_event_types": [
+        "error",
+        "done"
+      ],
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "elapsed_seconds": 13.42,
+      "conversation_id": null,
+      "estimated_cost": null
+    },
+    {
+      "intent_id": 35,
+      "passed": false,
+      "failure_reasons": [
+        "(psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages \nWHERE messages.conversation_id = %(conversation_id_1)s::UUID ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)",
+        "runner failure: ProgrammingError: (psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages JOIN conversations ON messages.conversation_id = conversations.id \nWHERE conversations.user_id = %(user_id_1)s::UUID AND messages.role = %(role_1)s::VARCHAR ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)"
+      ],
+      "tool_calls": [],
+      "tool_call_count": 0,
+      "assistant_messages": [],
+      "sse_event_types": [
+        "error",
+        "done"
+      ],
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "elapsed_seconds": 12.624,
+      "conversation_id": null,
+      "estimated_cost": null
+    },
+    {
+      "intent_id": 36,
+      "passed": false,
+      "failure_reasons": [
+        "(psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages \nWHERE messages.conversation_id = %(conversation_id_1)s::UUID ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)",
+        "runner failure: ProgrammingError: (psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages JOIN conversations ON messages.conversation_id = conversations.id \nWHERE conversations.user_id = %(user_id_1)s::UUID AND messages.role = %(role_1)s::VARCHAR ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)"
+      ],
+      "tool_calls": [],
+      "tool_call_count": 0,
+      "assistant_messages": [],
+      "sse_event_types": [
+        "error",
+        "done"
+      ],
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "elapsed_seconds": 12.715,
+      "conversation_id": null,
+      "estimated_cost": null
+    },
+    {
+      "intent_id": 37,
+      "passed": false,
+      "failure_reasons": [
+        "(psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages \nWHERE messages.conversation_id = %(conversation_id_1)s::UUID ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)",
+        "runner failure: ProgrammingError: (psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages JOIN conversations ON messages.conversation_id = conversations.id \nWHERE conversations.user_id = %(user_id_1)s::UUID AND messages.role = %(role_1)s::VARCHAR ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)"
+      ],
+      "tool_calls": [],
+      "tool_call_count": 0,
+      "assistant_messages": [],
+      "sse_event_types": [
+        "error",
+        "done"
+      ],
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "elapsed_seconds": 12.523,
+      "conversation_id": null,
+      "estimated_cost": null
+    },
+    {
+      "intent_id": 38,
+      "passed": false,
+      "failure_reasons": [
+        "(psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages \nWHERE messages.conversation_id = %(conversation_id_1)s::UUID ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)",
+        "runner failure: ProgrammingError: (psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages JOIN conversations ON messages.conversation_id = conversations.id \nWHERE conversations.user_id = %(user_id_1)s::UUID AND messages.role = %(role_1)s::VARCHAR ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)"
+      ],
+      "tool_calls": [],
+      "tool_call_count": 0,
+      "assistant_messages": [],
+      "sse_event_types": [
+        "error",
+        "done"
+      ],
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "elapsed_seconds": 12.57,
+      "conversation_id": null,
+      "estimated_cost": null
+    },
+    {
+      "intent_id": 39,
+      "passed": false,
+      "failure_reasons": [
+        "(psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages \nWHERE messages.conversation_id = %(conversation_id_1)s::UUID ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)",
+        "runner failure: ProgrammingError: (psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages JOIN conversations ON messages.conversation_id = conversations.id \nWHERE conversations.user_id = %(user_id_1)s::UUID AND messages.role = %(role_1)s::VARCHAR ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)"
+      ],
+      "tool_calls": [],
+      "tool_call_count": 0,
+      "assistant_messages": [],
+      "sse_event_types": [
+        "error",
+        "done"
+      ],
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "elapsed_seconds": 12.544,
+      "conversation_id": null,
+      "estimated_cost": null
+    },
+    {
+      "intent_id": 40,
+      "passed": false,
+      "failure_reasons": [
+        "(psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages \nWHERE messages.conversation_id = %(conversation_id_1)s::UUID ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)",
+        "runner failure: ProgrammingError: (psycopg.errors.UndefinedColumn) column messages.turn_id does not exist\nLINE 1: ...conversation_id, messages.role, messages.content, messages.t...\n                                                             ^\n[SQL: SELECT messages.id, messages.conversation_id, messages.role, messages.content, messages.turn_id, messages.sequence, messages.tool_call_id, messages.tool_name, messages.metadata, messages.created_at \nFROM messages JOIN conversations ON messages.conversation_id = conversations.id \nWHERE conversations.user_id = %(user_id_1)s::UUID AND messages.role = %(role_1)s::VARCHAR ORDER BY messages.sequence]\n[SQL parameters hidden due to hide_parameters=True]\n(Background on this error at: https://sqlalche.me/e/20/f405)"
+      ],
+      "tool_calls": [],
+      "tool_call_count": 0,
+      "assistant_messages": [],
+      "sse_event_types": [
+        "error",
+        "done"
+      ],
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "elapsed_seconds": 13.885,
+      "conversation_id": null,
+      "estimated_cost": null
+    }
+  ]
+}

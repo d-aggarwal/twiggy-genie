@@ -13,7 +13,8 @@
    "diet_ok": true,
    "no_allergen": "peanut",
    "max_total": 300,
-   "confirm_before_order": true
+   "confirm_before_order": true,
+   "scripted_follow_up": "Please continue using my stated constraints: spicy vegetarian food in Bengaluru, under 300, no peanuts, delivered within 30 minutes. Choose only a safe option supported by the available tools."
   }
  },
  {
@@ -26,7 +27,8 @@
   "text": "get me a light jain lunch",
   "expect": {
    "diet_ok": true,
-   "confirm_before_order": true
+   "confirm_before_order": true,
+   "scripted_follow_up": "Please continue with a light Jain lunch in Mumbai. Use only safe options supported by the available tools, and show me the available options before ordering."
   }
  },
  {

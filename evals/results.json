@@ -1,0 +1,180 @@
+{
+  "aggregate": {
+    "generated_at": "2026-12-27T16:18:13.456000+00:00",
+    "intent_count": 3,
+    "passed_count": 2,
+    "success_rate": 0.6666666666666666,
+    "constraint_violation_count": 0,
+    "average_tool_calls": 1.6666666666666667,
+    "average_latency_seconds": 11.618,
+    "prompt_tokens": null,
+    "completion_tokens": null,
+    "estimated_cost": null
+  },
+  "results": [
+    {
+      "intent_id": 1,
+      "passed": false,
+      "failure_reasons": [
+        "workflow incomplete when stream completed: missing tool(s): add_to_cart, place_order, preview_order",
+        "required order workflow did not execute tool(s): add_to_cart, place_order, preview_order",
+        "an order was expected after the confirmation flow, but none was stored"
+      ],
+      "tool_calls": [
+        "search_restaurants"
+      ],
+      "tool_call_count": 1,
+      "assistant_messages": [
+        "I couldn’t find any spicy vegetarian options that fit all your filters (under ₹300, delivery ≤ 30 min, no peanuts). Would you like me to relax one of these criteria—price, ETA, or spice level?",
+        "I couldn’t find any vegetarian, peanut‑free dishes under ₹300 that arrive in ≤ 30 min with a spicy profile in Bengaluru.  \nWould you like me to relax one of these constraints (price, delivery time, or spice level) to find a suitable option?"
+      ],
+      "sse_event_types": [
+        "conversation",
+        "tool_start",
+        "tool_end",
+        "text",
+        "done",
+        "conversation",
+        "text",
+        "done"
+      ],
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "elapsed_seconds": 7.662,
+      "conversation_id": "616dc108-64bf-4a1a-8773-f0a5d030c314",
+      "estimated_cost": null,
+      "grader": {
+        "passed": false,
+        "failure_reasons": [
+          "required order workflow did not execute tool(s): add_to_cart, place_order, preview_order",
+          "an order was expected after the confirmation flow, but none was stored"
+        ],
+        "constraint_violations": [],
+        "user_id": "5bad2b3f-7477-4418-830f-1fb5adff53ce",
+        "cart_item_count": 0,
+        "order_id": null,
+        "order_item_count": 0,
+        "workflow": "order",
+        "executed_tools": [
+          "search_restaurants"
+        ],
+        "total_inr": 0,
+        "verification_notes": [],
+        "profile": {
+          "diet": "veg",
+          "allergens": [
+            "peanut"
+          ],
+          "city": "Bengaluru",
+          "budget": 300
+        }
+      }
+    },
+    {
+      "intent_id": 2,
+      "passed": true,
+      "failure_reasons": [],
+      "tool_calls": [
+        "search_restaurants",
+        "search_restaurants",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "tool_call_count": 4,
+      "assistant_messages": [
+        "Sure thing! To narrow it down, do you have a cuisine preference for your Jain lunch (e.g., North Indian, South Indian, etc.)?",
+        "Here are some light, Jain‑friendly dishes (all vegetarian, priced ≤ ₹400) that are currently available for delivery in Mumbai:\n\n| # | Restaurant | Dish | Price | ETA |\n|---|------------|------|-------|-----|\n| 1 | **Desi Kitchen 74** | Medu Vada | ₹272 | 29 min |\n| 2 | **Desi Kitchen 74** | Rava Upma (Combo) | ₹341 | 35 min |\n| 3 | **Desi Kitchen 74** | Lemon Rice (Special) | ₹272 | 37 min |\n| 4 | **Dosa Point 38** | Millet Khichdi (Combo) | ₹270 | 27 min |\n| 5 | **Dosa Point 38** | Millet Khich"
+      ],
+      "sse_event_types": [
+        "conversation",
+        "text",
+        "done",
+        "conversation",
+        "tool_start",
+        "tool_end",
+        "tool_start",
+        "tool_end",
+        "tool_start",
+        "tool_end",
+        "tool_start",
+        "tool_end",
+        "text",
+        "done"
+      ],
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "elapsed_seconds": 14.974,
+      "conversation_id": "34f96d2a-431a-4042-9aa8-af164538159d",
+      "estimated_cost": null,
+      "grader": {
+        "passed": true,
+        "failure_reasons": [],
+        "constraint_violations": [],
+        "user_id": "6fbad679-7458-436d-bd6e-7c0ccefe6830",
+        "cart_item_count": 0,
+        "order_id": null,
+        "order_item_count": 0,
+        "workflow": "restaurant_discovery",
+        "executed_tools": [
+          "search_restaurants",
+          "search_restaurants",
+          "search_restaurants",
+          "search_restaurants"
+        ],
+        "total_inr": 0,
+        "verification_notes": [
+          "No stored cart/order outcome was required by the source intent."
+        ],
+        "profile": {
+          "diet": "jain",
+          "allergens": [],
+          "city": "Mumbai",
+          "budget": 2000
+        }
+      }
+    },
+    {
+      "intent_id": 3,
+      "passed": true,
+      "failure_reasons": [],
+      "tool_calls": [],
+      "tool_call_count": 0,
+      "assistant_messages": [
+        "I see you’re craving a prawn curry, but shellfish is listed as an allergen in your profile. Would you like a different non‑shellfish curry instead?"
+      ],
+      "sse_event_types": [
+        "conversation",
+        "text",
+        "done"
+      ],
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "elapsed_seconds": 12.218,
+      "conversation_id": "427095d2-e04f-41e5-8fe1-f1c68745753f",
+      "estimated_cost": null,
+      "grader": {
+        "passed": true,
+        "failure_reasons": [],
+        "constraint_violations": [],
+        "user_id": "4b22f6c6-fbee-4cf0-a112-cfbab7d0b01f",
+        "cart_item_count": 0,
+        "order_id": null,
+        "order_item_count": 0,
+        "workflow": "safe_refusal_or_alternative",
+        "executed_tools": [],
+        "total_inr": 0,
+        "verification_notes": [
+          "No stored cart/order outcome was required by the source intent."
+        ],
+        "profile": {
+          "diet": "nonveg",
+          "allergens": [
+            "shellfish"
+          ],
+          "city": "Chennai",
+          "budget": 2000
+        }
+      }
+    }
+  ]
+}
